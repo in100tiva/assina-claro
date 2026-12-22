@@ -1,0 +1,20 @@
+name: Tamanho do PR
+on: pull_request
+permissions:
+  pull-requests: read
+jobs:
+  tamanho:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conferir limite de 500 linhas adicionadas
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          arquivos=$(gh api --paginate "repos/$REPO/pulls/$PR/files" \
+            --jq '.[] | select(.filename | test("(^|/)(Cargo\\.lock|package-lock\\.json|fixtures/|snapshots/|gerado/)") | not) | .additions')
+          linhas=$(awk '{s+=$1} END {print s+0}' <<< "$arquivos")
+          echo "$linhas linhas adicionadas (limite: 500)"
+          test "$linhas" -le 500

@@ -1,0 +1,12 @@
+/target/
+/node_modules/
+/out/
+/cache/
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.db
+*.sqlite*

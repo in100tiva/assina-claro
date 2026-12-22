@@ -1,0 +1,15 @@
+# Modelo de ameaças
+
+Versão inicial. Todo PR que cria entrada de dados, conexão ou permissão atualiza este arquivo. Método para privacidade: [LINDDUN](https://linddun.org/).
+
+| Ameaça | Defesa planejada | Issues |
+|---|---|---|
+| Golpista esconde a ação em chamada aninhada | Abrir as chamadas e falhar de forma visível no limite | [#16](https://github.com/in100tiva/assina-claro/issues/16) |
+| Símbolo de token com HTML ou caractere invisível | Filtrar e inserir sempre como texto | [#12](https://github.com/in100tiva/assina-claro/issues/12), [#21](https://github.com/in100tiva/assina-claro/issues/21) |
+| Descritor falso ou alterado | Fixar o registro por commit e revisar o diff | [#10](https://github.com/in100tiva/assina-claro/issues/10) |
+| Provedor descobre o contrato consultado | Índice embutido e zero requisição | [#10](https://github.com/in100tiva/assina-claro/issues/10), [#21](https://github.com/in100tiva/assina-claro/issues/21) |
+| Binário trocado | Atestação de procedência | [#2](https://github.com/in100tiva/assina-claro/issues/2), [#24](https://github.com/in100tiva/assina-claro/issues/24) |
+
+## O que não prometemos
+
+Quem hospeda a página vê o IP de quem a abre. A ferramenta explica a transação; não garante que o contrato seja honesto.

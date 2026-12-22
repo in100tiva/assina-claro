@@ -2,10 +2,10 @@ use alloc::vec::Vec;
 use core::fmt;
 
 use alloy_dyn_abi::{DynSolValue, Error as ErroAbi, JsonAbiExt};
-use alloy_json_abi::Function;
+use alloy_json_abi::{Function, Param};
 use alloy_sol_types::{Error as ErroSol, abi::AbiDecoderConfig};
 
-use crate::{Confianca, Dados, Erro};
+use crate::{Confianca, Dados, Erro, mensagem::tipo_canonico};
 
 const MAX_ASSINATURA: usize = 2048;
 const MAX_PROFUNDIDADE: usize = 16;
@@ -41,7 +41,7 @@ pub fn decodificar(
     if assinatura.len() > MAX_ASSINATURA {
         return Err(Erro::AssinaturaInvalida);
     }
-    let funcao = Function::parse(assinatura).map_err(|_| Erro::AssinaturaInvalida)?;
+    let funcao = ler_funcao(assinatura).ok_or(Erro::AssinaturaInvalida)?;
     let (seletor, corpo) = dados
         .bytes()
         .split_first_chunk::<4>()
@@ -70,6 +70,20 @@ pub fn decodificar(
         Some(sobra) => Err(Erro::SobraNoFim { bytes: sobra.len() }),
         None => Err(Erro::NaoCanonico),
     }
+}
+
+/// O Alloy lê `Foo.Bar` como `uint8` e calcula o seletor de `uint08` sem corrigir: os dois levariam
+/// a outra função.
+pub(crate) fn ler_funcao(assinatura: &str) -> Option<Function> {
+    let funcao = Function::parse(assinatura).ok()?;
+    (!assinatura.contains('.') && funcao.inputs.iter().all(canonico)).then_some(funcao)
+}
+
+fn canonico(tipo: &Param) -> bool {
+    let tupla = !tipo.components.is_empty();
+    tipo_canonico(&tipo.ty, |base| {
+        base == "function" || (tupla && base == "tuple")
+    }) && tipo.components.iter().all(canonico)
 }
 
 /// O erro do Alloy repete os dados recebidos; o nosso guarda só o motivo.

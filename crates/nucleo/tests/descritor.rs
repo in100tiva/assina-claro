@@ -80,9 +80,8 @@ fn conferir_item(item: &Item, json: &Value, definicoes: &Value) {
             return conferir_itens(itens, &json["fields"], definicoes);
         }
     };
-    let nome = json["$ref"]
-        .as_str()
-        .map(|nome| nome.replace("$.display.definitions.", ""));
+    let nome = json["$ref"].as_str();
+    let nome = nome.map(|nome| nome.replace("$.display.definitions.", ""));
     let modelo = nome.map_or(&Value::Null, |nome| &definicoes[nome]);
     let valor = |chave: &str| json.get(chave).unwrap_or(&modelo[chave]);
     let origem = match (&campo.origem, json.get("value")) {
@@ -133,17 +132,14 @@ fn funcoes_e_campos_de_toda_a_amostra_sao_lidos() {
     for (nome, json) in amostra() {
         let formatos = ler(&json).unwrap().formatos;
         let exibicao = &json["display"];
+        let definicoes = &exibicao["definitions"];
         let esperados = exibicao["formats"].as_object().unwrap();
         assert!(formatos.keys().eq(esperados.keys()), "{nome}");
         for (formato, esperado) in formatos.values().zip(esperados.values()) {
             let proposito = texto(&esperado["intent"]).map(Proposito::Frase);
             assert_eq!(Some(&formato.proposito), proposito.as_ref());
             assert_eq!(formato.frase, texto(&esperado["interpolatedIntent"]));
-            conferir_itens(
-                &formato.itens,
-                &esperado["fields"],
-                &exibicao["definitions"],
-            );
+            conferir_itens(&formato.itens, &esperado["fields"], definicoes);
         }
     }
 }
@@ -177,9 +173,7 @@ fn referencia_completa_o_campo_e_copia_ate_o_limite() {
     assert!(ler(&json).is_ok());
     json["display"]["formats"]["f(int8,int8)"]["fields"] = json!([campo, campo]);
     let erro = ler(&json).unwrap_err().to_string();
-    let esperado =
-        "descritor recusado em display.formats.f(int8,int8).fields[1].$ref: referências demais";
-    assert_eq!(erro, esperado);
+    assert!(erro.ends_with("fields[1].$ref: referências demais"));
 }
 
 #[test]

@@ -107,7 +107,7 @@ fn recusa_seletor_diferente_ausente_e_assinatura_invalida() {
     let limite = format!("{base}{})", "a".repeat(2048 - base.len() - 1));
     let longa = format!("{base}{})", "a".repeat(2049 - base.len() - 1));
     assert!(decodificar(&limite, ABI, &arg).is_ok());
-    for sig in ["", "transfer", longa.as_str()] {
+    for sig in ["", "transfer", &longa, "f(A.B)", "f(uint08)"] {
         assert_eq!(decodificar(sig, ABI, &arg), Err(Erro::AssinaturaInvalida));
     }
 }

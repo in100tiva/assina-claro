@@ -7,16 +7,14 @@ use alloc::{
     vec::Vec,
 };
 
-use alloy_dyn_abi::{
-    Specifier,
-    eip712::parser::{EncodeType, PropDef},
-};
-use alloy_json_abi::{Function, Param};
+use alloy_dyn_abi::eip712::parser::{EncodeType, PropDef};
+use alloy_json_abi::Param;
 use serde::{Deserialize, Deserializer, de::Error as _};
 use serde_json::{Map, Value};
 
 use crate::{
     Erro, Texto, Valor,
+    abi::ler_funcao,
     descritor::{LIMITE_DESCRITOR, ler, recusa},
     mensagem::tipo_canonico,
 };
@@ -177,10 +175,7 @@ pub(crate) fn ler_formatos(
         let tamanho = valor.to_string().len();
         let campo: CampoExterno = ler(valor, &onde)?;
         if campo.referencia.is_some() || campo.path.is_some() || campo.value.is_some() {
-            return Err(recusa(
-                &onde,
-                "definição não aceita `$ref`, `path` nem `value`",
-            ));
+            return Err(recusa(&onde, "não aceita `$ref`, `path` nem `value`"));
         }
         conferir_params(&campo, &onde)?;
         lidas.insert(nome, (campo, tamanho));
@@ -191,15 +186,10 @@ pub(crate) fn ler_formatos(
     for (chave, formato) in exibicao.formats {
         let onde = format!(".display.formats.{chave}");
         if !chave_valida(&chave) {
-            return Err(recusa(
-                &onde,
-                "não é função nem tipo de mensagem de até 8 KiB",
-            ));
+            return Err(recusa(&onde, "não é função nem mensagem de até 8 KiB"));
         }
         if de_contrato {
-            let funcao = Function::parse(&chave).ok();
-            let funcao = funcao.filter(|f| f.inputs.iter().all(|tipo| tipo.resolve().is_ok()));
-            let funcao = funcao.ok_or_else(|| recusa(&onde, "função inválida"))?;
+            let funcao = ler_funcao(&chave).ok_or_else(|| recusa(&onde, "função inválida"))?;
             if !parametros_unicos(&funcao.inputs) {
                 return Err(recusa(&onde, "dois parâmetros com o mesmo nome"));
             }
@@ -290,20 +280,16 @@ impl Definicoes {
         campo.label = campo.label.take().or_else(|| modelo.label.clone());
         campo.visible = campo.visible.take().or_else(|| modelo.visible.clone());
         campo.separator = campo.separator.take().or_else(|| modelo.separator.clone());
-        campo.encryption = campo
-            .encryption
-            .take()
-            .or_else(|| modelo.encryption.clone());
+        let cifra = || modelo.encryption.clone();
+        campo.encryption = campo.encryption.take().or_else(cifra);
         Ok(())
     }
 }
 
 fn conferir_params(campo: &CampoExterno, onde: &str) -> Result<(), Erro> {
     if campo.format.is_none() && !campo.params.is_empty() {
-        return Err(recusa(
-            &format!("{onde}.format"),
-            "falta para usar `params`",
-        ));
+        let onde = format!("{onde}.format");
+        return Err(recusa(&onde, "falta para usar `params`"));
     }
     Ok(())
 }

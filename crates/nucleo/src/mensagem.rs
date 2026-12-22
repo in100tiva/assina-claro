@@ -94,7 +94,7 @@ pub fn ler_mensagem(json: &str) -> Result<MensagemLida, Erro> {
     let contrato =
         campo_do_dominio(&dominio, "verifyingContract").and_then(DynSolValue::as_address);
     let mut alertas = Vec::new();
-    if rede.is_none() {
+    if rede.is_none_or(|rede| rede.is_zero()) {
         alertas.push(Alerta::SemRede);
     }
     if contrato.is_none_or(|contrato| contrato.is_zero()) {

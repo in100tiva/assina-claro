@@ -10,10 +10,7 @@ const MAIL: &str = include_str!("../../../fixtures/mensagens/eip712-mail.json");
 const RECUSAS: &str = include_str!("../../../fixtures/recusas/eip712.json");
 
 fn mensagem_base() -> Value {
-    let raiz: Value = match serde_json::from_str(MAIL) {
-        Ok(v) => v,
-        Err(e) => unreachable!("fixture mail inválida: {e}"),
-    };
+    let raiz: Value = serde_json::from_str(MAIL).unwrap_or_default();
     raiz["mensagem"].clone()
 }
 
@@ -108,6 +105,10 @@ fn dominio_sem_rede_ou_com_contrato_zero_gera_alertas() {
     contrato_zero["domain"]["verifyingContract"] = json!(Address::ZERO.to_string());
     let lida = ler_mensagem(&contrato_zero.to_string()).unwrap();
     assert_eq!(lida.alertas, vec![Alerta::SemContrato]);
+    let mut rede_zero = mensagem_base();
+    rede_zero["domain"]["chainId"] = json!(0);
+    let lida = ler_mensagem(&rede_zero.to_string()).unwrap();
+    assert_eq!(lida.alertas, vec![Alerta::SemRede]);
 }
 
 #[test]

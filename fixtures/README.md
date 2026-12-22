@@ -34,6 +34,12 @@ Estes arquivos JSON reúnem casos públicos para comparar com a saída do decodi
 - `leitura.tipo_primario`: igual a `mensagem.primaryType` e declarado em `mensagem.types`.
 - `leitura.hash`: hash final assinado pela carteira (32 bytes, hex minúsculo com `0x`).
 
+## Formato de recusas (`fixtures/recusas/eip712.json`)
+
+Lista JSON em que cada item é `[campo, trocas]`.
+Cada entrada de `trocas` é um ponteiro JSON aplicado à `mensagem` de `fixtures/mensagens/eip712-mail.json`, e `null` remove o campo.
+A leitura de cada caso deve ser recusada citando `campo`.
+
 ## Privacidade
 
 Contratos conhecidos (USDC, DAI, WETH, Uniswap, BAYC, OpenSea, Permit2) são reais.

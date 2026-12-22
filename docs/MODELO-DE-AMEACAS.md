@@ -16,6 +16,8 @@ Versão inicial. Todo PR que cria entrada de dados, conexão ou permissão atual
 | Função errada por seletor repetido | A confiança da assinatura acompanha a leitura; achada só pelo seletor nunca é certeza | [#5](https://github.com/in100tiva/assina-claro/issues/5) |
 | Transação assinada colada por engano | Ler a assinatura só para conferir o formato e descartar; nunca exibir nem guardar | [#6](https://github.com/in100tiva/assina-claro/issues/6) |
 | Rede errada na leitura da transação legada | Separar assinada de não assinada pelo EIP-155 antes de ler a rede | [#6](https://github.com/in100tiva/assina-claro/issues/6) |
+| Campo mostrado que não entra no hash assinado | Recusar campo extra, chave repetida e domínio diferente do declarado | [#7](https://github.com/in100tiva/assina-claro/issues/7) |
+| Assinatura que vale em qualquer rede ou contrato | Alertar quando o domínio não diz a rede ou o contrato | [#7](https://github.com/in100tiva/assina-claro/issues/7) |
 
 ## O que não prometemos
 

@@ -147,7 +147,7 @@ fn referencia_completa_o_campo_e_copia_ate_o_limite() {
     let mut json = amostra()["maya-mayachainrouter.json"].clone();
     let referencia = "$.display.definitions.a";
     json["display"] = json!({
-        "definitions": {"b": {"format": "nftName"}, "c": {"format": "calldata"}, "d": {"format": "date"}, "e": {"format": "unit"}, "a": {"label": "A", "format": "tokenAmount", "params": {"tokenPath": "t", "chainId": 1, "threshold": "1", "message": "2"},
+        "definitions": {"b": {"format": "nftName"}, "c": {"format": "calldata"}, "d": {"format": "date"}, "e": {"format": "unit"}, "g": {"format": "enum"}, "a": {"label": "A", "format": "tokenAmount", "params": {"tokenPath": "t", "chainId": 1, "threshold": "1", "message": "2"},
             "visible": {"mustMatch": [1]}, "separator": "S", "encryption": {"scheme": "z"}}},
         "formats": {"f(int8,int8)": {"intent": {"Ação": "Trocar"}, "fields": [
             {"path": "p", "$ref": referencia, "params": {"token": "0x00000000000000000000000000000000000000aa", "chainIdPath": "r", "message": "333"}},
@@ -176,7 +176,8 @@ fn referencia_completa_o_campo_e_copia_ate_o_limite() {
 
     json["metadata"]["constants"] = json!({"c": "x".repeat(LIMITE_DESCRITOR / 2)});
     let campo = json!({"value": "$.metadata.constants.c", "format": "raw"});
-    json["display"]["definitions"] = json!({});
+    let params = json!({"message": "$.metadata.constants.c"});
+    json["display"]["definitions"] = json!({"a": {"format": "amount", "params": params}});
     json["display"]["formats"]["f(int8,int8)"]["fields"] = json!([campo, campo]);
     assert!(ler(&json).is_ok());
     json["display"]["formats"]["f(int8,int8)"]["fields"] = json!([campo, campo, campo]);

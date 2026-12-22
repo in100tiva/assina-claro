@@ -74,7 +74,8 @@ pub enum Exibicao {
 pub enum Fonte<T> {
     Fixo(T),
     Caminho(String),
-    /// Procurar em [`crate::Metadados::mapas`] o valor que está no caminho `chave`.
+    /// Procurar em [`crate::Metadados::mapas`] o valor que está no caminho `chave`. Os valores do
+    /// mapa ainda não foram conferidos: quem procura precisa recusar o que não for um `T`.
     Mapa {
         nome: String,
         chave: String,

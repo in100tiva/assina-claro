@@ -203,6 +203,8 @@ pub(crate) fn ler_formatos(
             "calldata" => Some(("calleePath", "x")),
             "date" => Some(("encoding", "timestamp")),
             "unit" => Some(("base", "x")),
+            // Só tem o obrigatório: sem ele não há o que conferir.
+            "enum" if params.is_empty() => continue,
             _ => None,
         };
         if let Some((nome, valor)) = obrigatorio
@@ -212,6 +214,8 @@ pub(crate) fn ler_formatos(
         }
         ler_exibicao(formato, params, &mut definicoes, &onde)?;
     }
+    // O que esta conferência copiou já foi descartado.
+    definicoes.copiado = 0;
     definicoes.lidas = lidas;
     let mut seletores = BTreeSet::new();
     let mut formatos = BTreeMap::new();
@@ -278,14 +282,11 @@ impl Definicoes<'_> {
             _ => return Err(recusa(onde, "aceita só um: `path` ou `value`")),
         };
         let visibilidade = campo.visible.unwrap_or(Visibilidade::Sempre);
-        let oculto = matches!(
-            visibilidade,
-            Visibilidade::Nunca | Visibilidade::ExigirUmDe(_)
-        );
-        let exibicao = match campo.format {
-            Some(nome) => Some(Box::new(ler_exibicao(&nome, campo.params, self, onde)?)),
-            None if oculto && campo.params.is_empty() => None,
-            None => return Err(recusa(&format!("{onde}.format"), "campo ausente")),
+        let sem_params = campo.params.is_empty();
+        let exibicao = match (campo.format, &visibilidade) {
+            (Some(nome), _) => Some(Box::new(ler_exibicao(&nome, campo.params, self, onde)?)),
+            (None, Visibilidade::Nunca | Visibilidade::ExigirUmDe(_)) if sem_params => None,
+            (None, _) => return Err(recusa(&format!("{onde}.format"), "campo ausente")),
         };
         Ok(Item::Campo(CampoDescrito {
             origem,

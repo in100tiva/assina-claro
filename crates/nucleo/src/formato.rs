@@ -222,9 +222,7 @@ impl Parametros<'_, '_> {
 
     fn valor<T>(&mut self, nome: &str, ler: fn(Valor) -> Option<T>) -> Result<Option<T>, Erro> {
         let valor = self.restantes.remove(nome);
-        valor
-            .map(|valor| self.converter(nome, valor, ler))
-            .transpose()
+        valor.map(|v| self.converter(nome, v, ler)).transpose()
     }
 
     fn lista<T>(&mut self, nome: &str, ler: fn(Valor) -> Option<T>) -> Result<Vec<T>, Erro> {
@@ -253,12 +251,12 @@ impl Parametros<'_, '_> {
         nome: &str,
         ler: fn(Valor) -> Option<T>,
     ) -> Result<Option<Fonte<T>>, Erro> {
-        let com_caminho = format!("{nome}Path");
-        let caminho = self.restantes.remove(&com_caminho);
+        let par = format!("{nome}Path");
+        let caminho = self.restantes.remove(&par);
         match (self.restantes.remove(nome), caminho) {
             (None, None) => Ok(None),
             (None, Some(Value::String(caminho))) => Ok(Some(Fonte::Caminho(caminho))),
-            (None, Some(_)) => Err(self.recusa(&com_caminho, "valor fora do formato")),
+            (None, Some(_)) => Err(self.recusa(&par, "valor fora do formato")),
             (Some(Value::Object(mapa)), None) => {
                 let campo = |chave| mapa.get(chave).and_then(Value::as_str);
                 let (Some(caminho), Some(chave), 2) = (campo("map"), campo("keyPath"), mapa.len())
@@ -272,9 +270,7 @@ impl Parametros<'_, '_> {
                 }))
             }
             (Some(valor), None) => self.converter(nome, valor, ler).map(Fonte::Fixo).map(Some),
-            (Some(_), Some(_)) => {
-                Err(self.recusa(&com_caminho, "não cabe junto de valor fixo ou mapa"))
-            }
+            (Some(_), Some(_)) => Err(self.recusa(&par, "não cabe junto de valor fixo ou mapa")),
         }
     }
 
@@ -305,10 +301,8 @@ pub(crate) fn nome_em<T>(
 }
 
 fn cru(valor: Valor) -> Option<String> {
-    match valor {
-        Valor::Texto(texto) => Some(texto),
-        _ => None,
-    }
+    let Valor::Texto(t) = valor else { return None };
+    Some(t)
 }
 
 fn texto(valor: Valor) -> Option<Texto> {
@@ -341,20 +335,16 @@ fn inteiro(valor: Valor) -> Option<U256> {
     }
 }
 
-fn numero<T: TryFrom<i128>>(valor: Valor) -> Option<T> {
-    match valor {
-        Valor::Inteiro(numero) => numero.try_into().ok(),
-        _ => None,
-    }
+fn numero<T: TryFrom<i128>>(v: Valor) -> Option<T> {
+    let Valor::Inteiro(n) = v else { return None };
+    n.try_into().ok()
 }
 
 fn rede(valor: Valor) -> Option<NonZeroU64> {
     NonZeroU64::new(numero(valor)?)
 }
 
-fn booleano(valor: Valor) -> Option<bool> {
-    match valor {
-        Valor::Booleano(booleano) => Some(booleano),
-        _ => None,
-    }
+fn booleano(v: Valor) -> Option<bool> {
+    let Valor::Booleano(b) = v else { return None };
+    Some(b)
 }

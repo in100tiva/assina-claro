@@ -1,4 +1,4 @@
-{"descritor": {"$schema": "erc7730-v2.schema.json", "context": {"contract": {}}, "metadata": {"constants": {"token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "max": "0xff", "sigla": "TK", "dez": 10, "volta": "$.metadata.constants.token"}, "enums": {"lados": {"0": "Compra"}}, "maps": {"tokens": {"values": {}}}}, "display": {"formats": {"f()": {"intent": "F", "fields": [{}]}}}},
+{"descritor": {"$schema": "erc7730-v2.schema.json", "context": {"contract": {}}, "metadata": {"constants": {"token": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "max": "0xff", "sigla": "TK", "dez": 10, "volta": "$.metadata.constants.token"}, "enums": {"lados": {"0": "Compra"}}, "maps": {"tokens": {"values": {}}}}, "display": {"definitions": {"moeda": {"format": "amount"}, "ticker": {"format": "tokenTicker"}, "unidade": {"format": "unit", "params": {"base": "h"}}}, "formats": {"f()": {"intent": "F", "fields": [{}]}}}},
 "casos": [
   {"campo": {"path": "p", "format": "raw", "params": {}}, "lido": "Caminho(\"p\") Some(Bruto) None"},
   {"campo": {"path": "p", "format": "duration", "params": {}}, "lido": "Caminho(\"p\") Some(Duracao) None"},
@@ -86,5 +86,16 @@
   {"campo": {"path": "p", "visible": "never", "params": {"a": "1"}}, "lido": "descritor recusado em display.formats.f().fields[0].format: campo ausente"},
   {"campo": {"path": "p", "format": "Raw"}, "lido": "descritor recusado em display.formats.f().fields[0].format: formato desconhecido"},
   {"campo": {"format": "raw", "value": "$.metadata.constants.x"}, "lido": "descritor recusado em display.formats.f().fields[0].value: constante inexistente"},
-  {"campo": {"format": "raw", "value": "$.metadata.constants.volta"}, "lido": "descritor recusado em display.formats.f().fields[0].value: constante aponta para outro lugar"}
+  {"campo": {"format": "raw", "value": "$.metadata.constants.volta"}, "lido": "descritor recusado em display.formats.f().fields[0].value: constante aponta para outro lugar"},
+  {"campo": {"path": "p", "$ref": "$.display.definitions.unidade", "params": {"decimals": "8", "prefix": "true"}}, "lido": "Caminho(\"p\") Some(Unidade { base: Some(Texto(1 bytes)), casas: 8, prefixo: true }) Some(\"h\")"},
+  {"campo": {"path": "p", "$ref": "$.display.definitions.ticker", "params": {"chainId": "8453"}}, "lido": "Caminho(\"p\") Some(SimboloDeToken { rede: Some(Fixo(8453)) }) None"},
+  {"campo": {"path": "p", "$ref": "$.display.definitions.ticker", "params": {"chainId": "$.metadata.constants.dez"}}, "lido": "Caminho(\"p\") Some(SimboloDeToken { rede: Some(Fixo(10)) }) None"},
+  {"campo": {"path": "p", "$ref": "$.display.definitions.moeda", "params": {"threshold": "9", "message": "10"}}, "lido": "Caminho(\"p\") Some(Quantia(Teto { valor: Some(9), mensagem: Some(Texto(2 bytes)) })) Some(\"10\")"},
+  {"campo": {"path": "p", "$ref": "$.display.definitions.unidade", "params": {"base": "1", "prefix": "false"}}, "lido": "Caminho(\"p\") Some(Unidade { base: Some(Texto(1 bytes)), casas: 0, prefixo: false }) Some(\"1\")"},
+  {"campo": {"path": "p", "$ref": "$.display.definitions.unidade", "params": {"decimals": "256"}}, "lido": "descritor recusado em display.formats.f().fields[0].params.decimals: valor fora do formato"},
+  {"campo": {"path": "p", "$ref": "$.display.definitions.unidade", "params": {"decimals": "1.5"}}, "lido": "descritor recusado em display.formats.f().fields[0].params.decimals: valor fora do formato"},
+  {"campo": {"path": "p", "$ref": "$.display.definitions.unidade", "params": {"decimals": "true"}}, "lido": "descritor recusado em display.formats.f().fields[0].params.decimals: valor fora do formato"},
+  {"campo": {"path": "p", "$ref": "$.display.definitions.unidade", "params": {"prefix": "sim"}}, "lido": "descritor recusado em display.formats.f().fields[0].params.prefix: valor fora do formato"},
+  {"campo": {"path": "p", "$ref": "$.display.definitions.ticker", "params": {"chainId": "0"}}, "lido": "descritor recusado em display.formats.f().fields[0].params.chainId: valor fora do formato"},
+  {"campo": {"path": "p", "$ref": "$.display.definitions.ticker", "params": {"chainId": "{\"map\": \"$.metadata.maps.tokens\", \"keyPath\": \"k\"}"}}, "lido": "descritor recusado em display.formats.f().fields[0].params.chainId: valor fora do formato"}
 ]}

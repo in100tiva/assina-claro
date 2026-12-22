@@ -176,8 +176,8 @@ fn referencia_completa_o_campo_e_copia_ate_o_limite() {
 
     json["metadata"]["constants"] = json!({"c": "x".repeat(LIMITE_DESCRITOR / 2)});
     let campo = json!({"value": "$.metadata.constants.c", "format": "raw"});
-    let params = json!({"message": "$.metadata.constants.c"});
-    json["display"]["definitions"] = json!({"a": {"format": "amount", "params": params}});
+    json["display"]["definitions"] =
+        json!({"a": {"format": "amount", "params": {"message": "$.metadata.constants.c"}}});
     json["display"]["formats"]["f(int8,int8)"]["fields"] = json!([campo, campo]);
     assert!(ler(&json).is_ok());
     json["display"]["formats"]["f(int8,int8)"]["fields"] = json!([campo, campo, campo]);

@@ -300,14 +300,12 @@ impl Definicoes<'_> {
 
     /// Troca `$.metadata.constants.x` pela constante.
     pub(crate) fn trocar_constante(&mut self, valor: Valor) -> Result<Valor, &'static str> {
-        let constantes = &self.metadados.constantes;
+        let todas = &self.metadados.constantes;
         let nome = match &valor {
-            Valor::Texto(texto) if texto.starts_with("$.") => {
-                nome_em(texto, "constants", constantes)
-            }
+            Valor::Texto(texto) if texto.starts_with("$.") => nome_em(texto, "constants", todas),
             _ => return Ok(valor),
         };
-        let constante = nome.and_then(|nome| constantes.get(&nome));
+        let constante = nome.and_then(|nome| todas.get(&nome));
         let constante = constante.ok_or("constante inexistente")?;
         if let Valor::Texto(texto) = constante {
             self.copiado += texto.len();
@@ -326,9 +324,17 @@ impl Definicoes<'_> {
         if campo.id.is_some() || campo.format.is_some() {
             return Err(recusa(onde, "referência não aceita `$id` nem `format`"));
         }
-        if let Some((nome, _)) = campo.params.iter().find(|(_, valor)| !valor.is_string()) {
-            let onde = format!("{onde}.params.{nome}");
-            return Err(recusa(&onde, "numa referência, só aceita texto"));
+        for (nome, valor) in &mut campo.params {
+            let Value::String(texto) = valor else {
+                let onde = format!("{onde}.params.{nome}");
+                return Err(recusa(&onde, "numa referência, só aceita texto"));
+            };
+            // Aqui o schema só permite texto, até onde o formato pede número ou booleano.
+            if matches!(nome.as_str(), "chainId" | "decimals" | "prefix")
+                && let Ok(lido @ (Value::Number(_) | Value::Bool(_))) = serde_json::from_str(texto)
+            {
+                *valor = lido;
+            }
         }
         let nome = nome.strip_prefix("$.display.definitions.");
         let Some((modelo, tamanho)) = nome.and_then(|nome| self.lidas.get(nome)) else {

@@ -10,19 +10,22 @@
 - Passou do limite? Divida em partes que funcionem sozinhas.
 - Commits no padrão [Conventional Commits](https://www.conventionalcommits.org/pt-br/v1.0.0/).
 - Lógica nova vem com teste, inclusive do caso que deve falhar.
-- Dependência nova vem com a justificativa no PR.
+- Dependência nova vem com a justificativa no PR; licença fora do `deny.toml` precisa ser justificada e incluída no mesmo PR.
 - Decisão difícil de desfazer vira ADR em `docs/adr/`.
 
 ## Antes de abrir o PR
 
-É preciso ter o [cargo-nextest](https://nexte.st/) instalado. Rode os mesmos comandos do CI:
+É preciso ter o [cargo-nextest](https://nexte.st/) e o [cargo-deny](https://embarkstudios.github.io/cargo-deny/) instalados. Rode os mesmos comandos do CI:
 
 ```sh
+cargo deny --locked --all-features check
 cargo fmt --all -- --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo build --locked -p nucleo --target riscv32imac-unknown-none-elf
 cargo nextest run --locked --workspace
 ```
+
+O CI também confere os workflows com o [zizmor](https://docs.zizmor.sh/).
 
 ## Dados e privacidade
 

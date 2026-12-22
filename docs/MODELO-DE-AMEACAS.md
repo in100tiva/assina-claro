@@ -9,6 +9,7 @@ Versão inicial. Todo PR que cria entrada de dados, conexão ou permissão atual
 | Descritor falso ou alterado | Fixar o registro por commit e revisar o diff | [#10](https://github.com/in100tiva/assina-claro/issues/10) |
 | Provedor descobre o contrato consultado | Índice embutido e zero requisição | [#10](https://github.com/in100tiva/assina-claro/issues/10), [#21](https://github.com/in100tiva/assina-claro/issues/21) |
 | Binário trocado | Atestação de procedência | [#2](https://github.com/in100tiva/assina-claro/issues/2), [#24](https://github.com/in100tiva/assina-claro/issues/24) |
+| Dependência vulnerável ou maliciosa | Reprovar no CI alerta conhecido, licença e fonte não aprovadas; Actions fixadas por SHA | [#2](https://github.com/in100tiva/assina-claro/issues/2) |
 
 ## O que não prometemos
 

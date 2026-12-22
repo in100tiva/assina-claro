@@ -10,6 +10,8 @@ Versão inicial. Todo PR que cria entrada de dados, conexão ou permissão atual
 | Provedor descobre o contrato consultado | Índice embutido e zero requisição | [#10](https://github.com/in100tiva/assina-claro/issues/10), [#21](https://github.com/in100tiva/assina-claro/issues/21) |
 | Binário trocado | Atestação de procedência | [#2](https://github.com/in100tiva/assina-claro/issues/2), [#24](https://github.com/in100tiva/assina-claro/issues/24) |
 | Dependência vulnerável ou maliciosa | Reprovar no CI alerta conhecido, licença e fonte não aprovadas; Actions fixadas por SHA | [#2](https://github.com/in100tiva/assina-claro/issues/2) |
+| Entrada enorme trava o programa | Recusar acima de 128 KiB antes de processar | [#4](https://github.com/in100tiva/assina-claro/issues/4) |
+| Conteúdo da entrada vai parar em log ou erro | O erro guarda tamanho, posição e no máximo um caractere; o `Debug` dos dados e do texto mostra só o tamanho | [#4](https://github.com/in100tiva/assina-claro/issues/4) |
 
 ## O que não prometemos
 

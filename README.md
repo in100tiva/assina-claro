@@ -36,12 +36,12 @@ O CI envia entradas aleatórias às três leituras: `calldata`, `transacao` e `m
 ```sh
 cargo install --locked cargo-fuzz@0.13.2
 mkdir -p fuzz/corpus/calldata
-cargo fuzz run -s none calldata fuzz/corpus/calldata fixtures/fuzz/calldata -- -timeout=5 -max_total_time=1800
+cargo fuzz run -s none calldata fuzz/corpus/calldata fixtures/fuzz/calldata -- -timeout=5 -max_len=133120 -max_total_time=1800
 ```
 
 A busca é aleatória: pode levar mais ou menos tempo que no CI para achar a mesma falha.
 
-1. A entrada que falhou fica em `fuzz/artifacts/calldata/`. Para repetir só ela: `cargo fuzz run -s none calldata fuzz/artifacts/calldata/<arquivo>`.
+1. A entrada que falhou fica em `fuzz/artifacts/calldata/`. Para repetir só ela: `cargo fuzz run -s none calldata fuzz/artifacts/calldata/<arquivo> -- -timeout=5`. Se a pasta estiver vazia, a pilha estourou antes de gravar: repita a busca com `RUSTC_BOOTSTRAP=1` na frente e sem `-s none`.
 2. **Não publique a entrada nem abra issue.** Relate pelo canal privado de [segurança](SECURITY.md).
 3. Com a correção, copie o arquivo para `fixtures/fuzz/calldata/`, com um nome que diga o que falhava. `cargo nextest run -p fuzz` passa a conferir esse caso para sempre.
 

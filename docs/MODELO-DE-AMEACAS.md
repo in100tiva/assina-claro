@@ -14,6 +14,8 @@ Versão inicial. Todo PR que cria entrada de dados, conexão ou permissão atual
 | Conteúdo da entrada vai parar em log ou erro | O erro guarda tamanho, posição e no máximo um caractere; o `Debug` dos dados e do texto mostra só o tamanho | [#4](https://github.com/in100tiva/assina-claro/issues/4) |
 | Dados escondidos depois ou no meio dos argumentos | Recodificar e recusar o que não bater byte a byte | [#5](https://github.com/in100tiva/assina-claro/issues/5) |
 | Função errada por seletor repetido | A confiança da assinatura acompanha a leitura; achada só pelo seletor nunca é certeza | [#5](https://github.com/in100tiva/assina-claro/issues/5) |
+| Transação assinada colada por engano | Ler a assinatura só para conferir o formato e descartar; nunca exibir nem guardar | [#6](https://github.com/in100tiva/assina-claro/issues/6) |
+| Rede errada na leitura da transação legada | Separar assinada de não assinada pelo EIP-155 antes de ler a rede | [#6](https://github.com/in100tiva/assina-claro/issues/6) |
 
 ## O que não prometemos
 

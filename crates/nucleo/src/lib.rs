@@ -4,3 +4,13 @@
 //! à rede, ao disco e à tela.
 
 #![no_std]
+
+extern crate alloc;
+
+mod entrada;
+mod erro;
+mod leitura;
+
+pub use entrada::{Chamada, Dados, Entrada, LIMITE_BYTES};
+pub use erro::Erro;
+pub use leitura::{Ativo, Campo, Confianca, Intencao, Risco, Texto};

@@ -31,4 +31,6 @@ O CI também confere os workflows com o [zizmor](https://docs.zizmor.sh/).
 
 Nunca envie chave privada, frase de recuperação, certificado, CPF ou carteira pessoal em issue, PR ou teste. Use dados fictícios.
 
+Para casos de teste em `fixtures/`, siga a regra de privacidade em [fixtures/README.md](fixtures/README.md).
+
 Seu nome e e-mail do Git ficam públicos em cada commit. O GitHub oferece um e-mail `noreply` nas configurações da conta.

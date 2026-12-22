@@ -1,4 +1,7 @@
-/// Motivo da recusa. Guarda tamanho, posição e no máximo um caractere da entrada.
+use crate::Texto;
+
+/// Motivo da recusa. Guarda tamanho, posição, no máximo um caractere da entrada e, em
+/// [`Erro::MensagemInvalida`], o caminho do campo com os nomes vindos dela, nunca o valor.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum Erro {
     #[error("entrada vazia")]
@@ -39,4 +42,8 @@ pub enum Erro {
     TransacaoInvalida,
     #[error("transação de delegação sem nenhuma autorização")]
     SemDelegacao,
+    #[error("JSON inválido na linha {linha}, coluna {coluna}")]
+    JsonInvalido { linha: usize, coluna: usize },
+    #[error("mensagem recusada em {campo}: {motivo}")]
+    MensagemInvalida { campo: Texto, motivo: &'static str },
 }

@@ -50,7 +50,7 @@ impl fmt::Debug for Dados {
     }
 }
 
-fn conferir_tamanho(bytes: usize) -> Result<(), Erro> {
+pub(crate) fn conferir_tamanho(bytes: usize) -> Result<(), Erro> {
     if bytes > LIMITE_BYTES {
         return Err(Erro::EntradaGrande {
             bytes,

@@ -27,4 +27,16 @@ pub enum Erro {
     SobraNoFim { bytes: usize },
     #[error("argumentos codificados de forma fora do padrão")]
     NaoCanonico,
+    #[error("isto não é uma transação")]
+    NaoETransacao,
+    #[error("transação do tipo {0} ainda não é suportada")]
+    TipoNaoSuportado(u8),
+    #[error("tipo de transação {0} desconhecido")]
+    TipoDesconhecido(u8),
+    #[error("faltam bytes no fim da transação")]
+    TransacaoTruncada,
+    #[error("os campos não seguem o formato desse tipo de transação")]
+    TransacaoInvalida,
+    #[error("transação de delegação sem nenhuma autorização")]
+    SemDelegacao,
 }

@@ -10,7 +10,12 @@ pub fn calldata(entrada: &[u8]) {
     let fim = entrada.iter().position(|byte| *byte == b'\n');
     let (assinatura, argumentos) = entrada.split_at(fim.unwrap_or(entrada.len()));
     let assinatura = String::from_utf8_lossy(assinatura);
-    let seletor = Function::parse(&assinatura).map_or([0; 4], |funcao| funcao.selector().0);
+    // O núcleo recusa assinatura maior antes de ler; aqui o Alloy leria inteira.
+    let seletor = if assinatura.len() > 2048 {
+        [0; 4]
+    } else {
+        Function::parse(&assinatura).map_or([0; 4], |funcao| funcao.selector().0)
+    };
     let dados = [&seletor, argumentos.get(1..).unwrap_or_default()].concat();
     if let Ok(dados) = Dados::try_from(Bytes::from(dados)) {
         let _ = decodificar(&assinatura, Confianca::AbiConhecida, &dados);

@@ -1,4 +1,8 @@
-use std::{fs, path::Path};
+use std::{
+    fs,
+    path::Path,
+    time::{Duration, Instant},
+};
 
 type Alvo = (&'static str, fn(&[u8]));
 
@@ -19,7 +23,10 @@ fn casos_guardados_nao_derrubam_o_nucleo() {
         for caso in casos {
             let caso = caso.unwrap().path();
             println!("{}", caso.display());
-            alvo(&fs::read(caso).unwrap());
+            let bytes = fs::read(caso).unwrap();
+            let inicio = Instant::now();
+            alvo(&bytes);
+            assert!(inicio.elapsed() < Duration::from_secs(5), "caso lento");
         }
     }
 }

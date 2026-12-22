@@ -51,9 +51,10 @@ jobs:
         run: |
           for alvo in calldata transacao mensagem; do
             mkdir -p "fuzz/corpus/$alvo"
+            # 133120 cobre os 128 KiB que o núcleo aceita mais a assinatura do alvo calldata.
             # A saída mostra a entrada que falhou e este log é público: ela fica fora dele.
             cargo fuzz run -s none "$alvo" "fuzz/corpus/$alvo" "fixtures/fuzz/$alvo" -- \
-              -max_total_time="$SEGUNDOS" -timeout=5 > "$RUNNER_TEMP/fuzz" 2>&1 || {
+              -max_total_time="$SEGUNDOS" -timeout=5 -max_len=133120 > "$RUNNER_TEMP/fuzz" 2>&1 || {
               echo "::error::$alvo falhou. O README explica como reproduzir sem expor a entrada."
               exit 1
             }

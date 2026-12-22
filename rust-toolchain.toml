@@ -1,0 +1,6 @@
+[toolchain]
+channel = "1.100.1"
+profile = "minimal"
+components = ["rustfmt", "clippy"]
+# x86_64-unknown-none só tem core/alloc: compilar o núcleo para ele prova ausência de std.
+targets = ["x86_64-unknown-none"]

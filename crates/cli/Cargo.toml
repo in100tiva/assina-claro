@@ -1,0 +1,15 @@
+[package]
+name = "cli"
+description = "Interface de linha de comando do Assina Claro."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "assina-claro"
+path = "src/main.rs"
+
+[lints.rust]
+unsafe_code = "forbid"

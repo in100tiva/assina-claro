@@ -137,7 +137,7 @@ fn conferir_tipos(tipos: &Map<String, Value>) -> Result<(), Erro> {
             }
             vistos.push(campo);
             let caminho = format!("{onde}.{campo}");
-            if !tipo_canonico(tipo, tipos) {
+            if !tipo_canonico(tipo, |base| tipos.contains_key(base)) {
                 return Err(recusa(&caminho, "tipo fora do EIP-712"));
             }
             // A MetaMask corta o nome no `:` e no `$` ao juntar os tipos, e chega a outro hash.
@@ -166,7 +166,7 @@ fn corte(nome: &str) -> Option<&str> {
 }
 
 /// Fora daqui ficam `uint`, `uint08`, `function` e tuplas, que o Alloy aceitaria.
-fn tipo_canonico(tipo: &str, tipos: &Map<String, Value>) -> bool {
+pub(crate) fn tipo_canonico(tipo: &str, declarado: impl Fn(&str) -> bool) -> bool {
     let (base, lista) = tipo.split_at(tipo.find('[').unwrap_or(tipo.len()));
     let basico = || {
         DynSolType::parse(base).is_ok_and(|lido| {
@@ -174,7 +174,7 @@ fn tipo_canonico(tipo: &str, tipos: &Map<String, Value>) -> bool {
                 && lido.sol_type_name() == base
         })
     };
-    !lista.contains("[0") && (tipos.contains_key(base) || basico())
+    !lista.contains("[0") && (declarado(base) || basico())
 }
 
 /// Lê o valor pelo tipo. O erro traz o caminho do campo, nunca o valor.

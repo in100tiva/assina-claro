@@ -21,6 +21,8 @@ Versão inicial. Todo PR que cria entrada de dados, conexão ou permissão atual
 | Entrada maliciosa trava ou derruba o programa | Fuzzing das três leituras em cada PR e toda semana; caso de falha vira teste | [#8](https://github.com/in100tiva/assina-claro/issues/8) |
 | Falha explorável exposta pelo log do CI | O log informa só o alvo; a entrada fica fora dele | [#8](https://github.com/in100tiva/assina-claro/issues/8) |
 | Descritor com erro muda a leitura sem aviso | Recusar versão não suportada, campo desconhecido, chave repetida, `null` e número arredondado, dizendo o campo | [#33](https://github.com/in100tiva/assina-claro/issues/33) |
+| Campo some da explicação porque o descritor aponta para algo que não existe | Recusar referência a definição que não existe, campo sem origem e função descrita duas vezes | [#34](https://github.com/in100tiva/assina-claro/issues/34) |
+| Descritor pequeno que vira gigabytes ao copiar definições | Limitar a 1 MiB o total copiado pelas referências | [#34](https://github.com/in100tiva/assina-claro/issues/34) |
 
 ## O que não prometemos
 

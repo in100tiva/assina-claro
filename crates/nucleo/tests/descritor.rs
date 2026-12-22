@@ -3,7 +3,10 @@ use std::fs;
 use std::path::Path;
 
 use alloy_primitives::B256;
-use nucleo::{Contexto, Descritor, Erro, Implantacao, LIMITE_DESCRITOR, Valor, ler_descritor};
+use nucleo::{
+    Contexto, Descritor, Erro, Implantacao, Item, LIMITE_DESCRITOR, Origem, Proposito, Texto,
+    Valor, Visibilidade, ler_descritor,
+};
 use serde_json::{Value, json};
 
 const RECUSAS: &str = include_str!("../../../fixtures/recusas/erc7730.json");
@@ -55,6 +58,122 @@ fn toda_a_amostra_oficial_e_lida() {
             "{nome}"
         );
     }
+}
+
+fn texto(bruto: &Value) -> Option<Texto> {
+    Texto::novo(bruto.as_str()?).ok()
+}
+
+/// Compara o item lido com o JSON, buscando na definição o que a referência não diz.
+fn conferir_item(item: &Item, json: &Value, definicoes: &Value) {
+    let campo = match item {
+        Item::Campo(campo) => campo,
+        Item::Grupo {
+            caminho,
+            rotulo,
+            iteracao,
+            itens,
+        } => {
+            assert_eq!(caminho.as_deref(), json["path"].as_str());
+            assert_eq!(*rotulo, texto(&json["label"]));
+            assert_eq!(iteracao.is_some(), json["iteration"].is_string());
+            return conferir_itens(itens, &json["fields"], definicoes);
+        }
+    };
+    let nome = json["$ref"].as_str();
+    let nome = nome.map(|nome| nome.replace("$.display.definitions.", ""));
+    let modelo = nome.map_or(&Value::Null, |nome| &definicoes[nome]);
+    let valor = |chave: &str| json.get(chave).unwrap_or(&modelo[chave]);
+    let origem = match (&campo.origem, json.get("value")) {
+        (Origem::Caminho(caminho), None) => Some(caminho.as_str()) == json["path"].as_str(),
+        (Origem::Fixo(Valor::Texto(fixo)), Some(valor)) => valor == fixo,
+        _ => false,
+    };
+    assert!(origem, "{json}");
+    assert_eq!(campo.rotulo, texto(valor("label")));
+    assert_eq!(campo.formato.as_deref(), valor("format").as_str());
+    assert_eq!(campo.separador, texto(valor("separator")));
+    let mut parametros = modelo["params"].as_object().cloned().unwrap_or_default();
+    parametros.extend(json["params"].as_object().cloned().unwrap_or_default());
+    assert_eq!(campo.parametros, parametros);
+    let esquema = campo.cifra.as_ref().map(|cifra| cifra.esquema.as_str());
+    assert_eq!(esquema, valor("encryption")["scheme"].as_str());
+    let (regra, opcoes) = match &campo.visibilidade {
+        Visibilidade::Sempre => ("always", None),
+        Visibilidade::Opcional => ("optional", None),
+        Visibilidade::Nunca => ("never", None),
+        Visibilidade::SeForaDe(opcoes) => ("ifNotIn", Some(opcoes)),
+        Visibilidade::ExigirUmDe(opcoes) => ("mustMatch", Some(opcoes)),
+    };
+    let esperado = valor("visible");
+    match opcoes {
+        Some(opcoes) => {
+            let lidas = opcoes.iter().map(|opcao| match opcao {
+                Valor::Texto(texto) => json!(texto),
+                Valor::Inteiro(numero) => json!(numero),
+                Valor::Booleano(booleano) => json!(booleano),
+            });
+            assert_eq!(lidas.collect::<Value>(), esperado[regra]);
+        }
+        None => assert_eq!(esperado.as_str().unwrap_or("always"), regra),
+    }
+}
+
+fn conferir_itens(itens: &[Item], json: &Value, definicoes: &Value) {
+    let json = json.as_array().map(Vec::as_slice).unwrap_or_default();
+    assert_eq!(itens.len(), json.len());
+    for (item, json) in itens.iter().zip(json) {
+        conferir_item(item, json, definicoes);
+    }
+}
+
+#[test]
+fn funcoes_e_campos_de_toda_a_amostra_sao_lidos() {
+    for (nome, json) in amostra() {
+        let formatos = ler(&json).unwrap().formatos;
+        let exibicao = &json["display"];
+        let definicoes = &exibicao["definitions"];
+        let esperados = exibicao["formats"].as_object().unwrap();
+        assert!(formatos.keys().eq(esperados.keys()), "{nome}");
+        for (formato, esperado) in formatos.values().zip(esperados.values()) {
+            let proposito = texto(&esperado["intent"]).map(Proposito::Frase);
+            assert_eq!(Some(&formato.proposito), proposito.as_ref());
+            assert_eq!(formato.frase, texto(&esperado["interpolatedIntent"]));
+            conferir_itens(&formato.itens, &esperado["fields"], definicoes);
+        }
+    }
+}
+
+#[test]
+fn referencia_completa_o_campo_e_copia_ate_o_limite() {
+    let mut json = amostra()["maya-mayachainrouter.json"].clone();
+    let referencia = "$.display.definitions.a";
+    json["display"] = json!({
+        "definitions": {"a": {"label": "A", "format": "raw", "params": {"x": "1", "y": "2", "z": "4", "wPath": "5"},
+            "visible": {"mustMatch": [1]}, "separator": "S", "encryption": {"scheme": "z"}}},
+        "formats": {"f(int8,int8)": {"intent": {"Ação": "Trocar"}, "fields": [
+            {"path": "p", "$ref": referencia, "params": {"y": "3", "zPath": "6", "w": "7"}},
+            {"value": 7, "$ref": referencia, "label": "BB", "visible": "never", "separator": "TT", "encryption": {"scheme": "w"}},
+            {"iteration": "sequential", "fields": []}]}}
+    });
+    let formato = ler(&json).unwrap().formatos["f(int8,int8)"].clone();
+    let par = (Texto::novo("Ação").unwrap(), Texto::novo("Trocar").unwrap());
+    assert_eq!(formato.proposito, Proposito::Lista(BTreeMap::from([par])));
+    let esperado = [
+        r#"Campo(CampoDescrito { origem: Caminho("p"), rotulo: Some(Texto(1 bytes)), formato: Some("raw"), parametros: {"w": String("7"), "x": String("1"), "y": String("3"), "zPath": String("6")}, visibilidade: ExigirUmDe([Inteiro(1)]), separador: Some(Texto(1 bytes)), cifra: Some(Cifra { esquema: "z", tipo: None, rotulo: None }) })"#,
+        r#"Campo(CampoDescrito { origem: Fixo(Inteiro(7)), rotulo: Some(Texto(2 bytes)), formato: Some("raw"), parametros: {"wPath": String("5"), "x": String("1"), "y": String("2"), "z": String("4")}, visibilidade: Nunca, separador: Some(Texto(2 bytes)), cifra: Some(Cifra { esquema: "w", tipo: None, rotulo: None }) })"#,
+        "Grupo { caminho: None, rotulo: None, iteracao: Some(UmaPorVez), itens: [] }",
+    ];
+    let itens = formato.itens.iter().map(|item| format!("{item:?}"));
+    assert_eq!(itens.collect::<Vec<_>>(), esperado);
+
+    json["display"]["definitions"]["a"]["params"]["x"] = json!("x".repeat(LIMITE_DESCRITOR / 2));
+    let campo = json!({"path": "p", "$ref": referencia});
+    json["display"]["formats"]["f(int8,int8)"]["fields"] = json!([campo]);
+    assert!(ler(&json).is_ok());
+    json["display"]["formats"]["f(int8,int8)"]["fields"] = json!([campo, campo]);
+    let erro = ler(&json).unwrap_err().to_string();
+    assert!(erro.ends_with("fields[1].$ref: referências demais"));
 }
 
 #[test]

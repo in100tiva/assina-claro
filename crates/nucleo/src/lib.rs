@@ -11,6 +11,7 @@ mod abi;
 mod descritor;
 mod entrada;
 mod erro;
+mod exibicao;
 mod leitura;
 mod mensagem;
 mod transacao;
@@ -22,6 +23,9 @@ pub use descritor::{
 };
 pub use entrada::{Chamada, Dados, Entrada, LIMITE_BYTES};
 pub use erro::Erro;
+pub use exibicao::{
+    CampoDescrito, Cifra, Formato, Item, Iteracao, Origem, Proposito, Visibilidade,
+};
 pub use leitura::{Ativo, Campo, Confianca, Intencao, Risco, Texto};
 pub use mensagem::{Alerta, MensagemLida, ler_mensagem};
 pub use transacao::{Acesso, Delegacao, Envelope, Transacao, ler_transacao};

@@ -10,8 +10,8 @@ Versão inicial. Todo PR que cria entrada de dados, conexão ou permissão atual
 | Provedor descobre o contrato consultado | Índice embutido e zero requisição | [#10](https://github.com/in100tiva/assina-claro/issues/10), [#21](https://github.com/in100tiva/assina-claro/issues/21) |
 | Binário trocado | Atestação de procedência | [#2](https://github.com/in100tiva/assina-claro/issues/2), [#24](https://github.com/in100tiva/assina-claro/issues/24) |
 | Dependência vulnerável ou maliciosa | Reprovar no CI alerta conhecido, licença e fonte não aprovadas; Actions fixadas por SHA | [#2](https://github.com/in100tiva/assina-claro/issues/2) |
-| Entrada enorme trava o programa | Recusar acima de 128 KiB antes de processar | [#4](https://github.com/in100tiva/assina-claro/issues/4) |
-| Conteúdo da entrada vai parar em log ou erro | O erro guarda tamanho, posição e no máximo um caractere, mais o caminho do campo em mensagens EIP-712; o `Debug` dos dados e do texto mostra só o tamanho | [#4](https://github.com/in100tiva/assina-claro/issues/4) |
+| Entrada enorme trava o programa | Recusar acima de 128 KiB, ou de 1 MiB em descritor, antes de processar | [#4](https://github.com/in100tiva/assina-claro/issues/4) |
+| Conteúdo da entrada vai parar em log ou erro | O erro guarda tamanho, posição e no máximo um caractere, mais o caminho do campo em mensagens EIP-712 e descritores; o `Debug` dos dados e do texto mostra só o tamanho | [#4](https://github.com/in100tiva/assina-claro/issues/4) |
 | Dados escondidos depois ou no meio dos argumentos | Recodificar e recusar o que não bater byte a byte | [#5](https://github.com/in100tiva/assina-claro/issues/5) |
 | Função errada por seletor repetido | A confiança da assinatura acompanha a leitura; achada só pelo seletor nunca é certeza | [#5](https://github.com/in100tiva/assina-claro/issues/5) |
 | Transação assinada colada por engano | Ler a assinatura só para conferir o formato e descartar; nunca exibir nem guardar | [#6](https://github.com/in100tiva/assina-claro/issues/6) |
@@ -20,6 +20,7 @@ Versão inicial. Todo PR que cria entrada de dados, conexão ou permissão atual
 | Assinatura que vale em qualquer rede ou contrato | Alertar quando o domínio não diz a rede ou o contrato | [#7](https://github.com/in100tiva/assina-claro/issues/7) |
 | Entrada maliciosa trava ou derruba o programa | Fuzzing das três leituras em cada PR e toda semana; caso de falha vira teste | [#8](https://github.com/in100tiva/assina-claro/issues/8) |
 | Falha explorável exposta pelo log do CI | O log informa só o alvo; a entrada fica fora dele | [#8](https://github.com/in100tiva/assina-claro/issues/8) |
+| Descritor com erro muda a leitura sem aviso | Recusar versão não suportada, campo desconhecido, chave repetida, `null` e número arredondado, dizendo o campo | [#33](https://github.com/in100tiva/assina-claro/issues/33) |
 
 ## O que não prometemos
 

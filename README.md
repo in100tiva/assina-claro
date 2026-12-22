@@ -51,7 +51,7 @@ Quem hospeda a página vê o IP de quem a abre. A ferramenta explica a transaç�
 
 ## Roteiro
 
-São 24 etapas. Cada issue vira um PR de até 500 linhas.
+São 26 etapas. Cada issue vira um PR de até 500 linhas.
 
 ### 1. Fundação
 
@@ -69,6 +69,8 @@ São 24 etapas. Cada issue vira um PR de até 500 linhas.
 
 ### 3. Clear Signing
 
+- [#33](https://github.com/in100tiva/assina-claro/issues/33) Ler contexto e metadados de descritores ERC-7730 v2
+- [#34](https://github.com/in100tiva/assina-claro/issues/34) Ler funções, campos e referências de descritores ERC-7730 v2
 - [#9](https://github.com/in100tiva/assina-claro/issues/9) Ler descritores ERC-7730 v2
 - [#10](https://github.com/in100tiva/assina-claro/issues/10) Embutir o índice de descritores sem rede
 - [#11](https://github.com/in100tiva/assina-claro/issues/11) Interpretar os caminhos dos campos

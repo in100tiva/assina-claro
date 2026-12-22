@@ -4,8 +4,8 @@ use std::path::Path;
 
 use alloy_primitives::B256;
 use nucleo::{
-    CampoDescrito, Contexto, Descritor, Erro, Implantacao, Item, Iteracao, LIMITE_DESCRITOR,
-    Origem, Proposito, Texto, Valor, Visibilidade, ler_descritor,
+    Contexto, Descritor, Erro, Implantacao, Item, LIMITE_DESCRITOR, Origem, Proposito, Texto,
+    Valor, Visibilidade, ler_descritor,
 };
 use serde_json::{Value, json};
 
@@ -155,58 +155,30 @@ fn referencia_completa_o_campo_e_copia_ate_o_limite() {
     json["display"] = json!({
         "definitions": {"a": {"label": "A", "format": "raw", "params": {"x": "1", "y": "2"},
             "visible": {"mustMatch": [1]}, "separator": "S", "encryption": {"scheme": "z"}}},
-        "formats": {"f()": {"intent": {"Ação": "Trocar"}, "fields": [
+        "formats": {"f(int8,int8)": {"intent": {"Ação": "Trocar"}, "fields": [
             {"path": "p", "$ref": referencia, "params": {"y": "3"}},
-            {"value": 7, "$ref": referencia, "label": "B", "visible": "never", "separator": "T", "encryption": {"scheme": "w"}},
+            {"value": 7, "$ref": referencia, "label": "BB", "visible": "never", "separator": "TT", "encryption": {"scheme": "w"}},
             {"iteration": "sequential", "fields": []}]}}
     });
-    let formato = ler(&json).unwrap().formatos["f()"].clone();
+    let formato = ler(&json).unwrap().formatos["f(int8,int8)"].clone();
     let par = (Texto::novo("Ação").unwrap(), Texto::novo("Trocar").unwrap());
     assert_eq!(formato.proposito, Proposito::Lista(BTreeMap::from([par])));
-    let campo =
-        |origem, [rotulo, separador, esquema]: [&str; 3], parametros: Value, visibilidade| {
-            Item::Campo(CampoDescrito {
-                origem,
-                rotulo: texto(&json!(rotulo)),
-                formato: Some("raw".into()),
-                parametros: parametros.as_object().cloned().unwrap_or_default(),
-                visibilidade,
-                separador: texto(&json!(separador)),
-                cifra: serde_json::from_value(json!({"scheme": esquema})).ok(),
-            })
-        };
-    let exigir = Visibilidade::ExigirUmDe(vec![Valor::Inteiro(1)]);
-    let p = campo(
-        Origem::Caminho("p".into()),
-        ["A", "S", "z"],
-        json!({"x": "1", "y": "3"}),
-        exigir,
-    );
-    assert_eq!(formato.itens[0], p);
-    let fixo = Origem::Fixo(Valor::Inteiro(7));
-    let sete = campo(
-        fixo,
-        ["B", "T", "w"],
-        json!({"x": "1", "y": "2"}),
-        Visibilidade::Nunca,
-    );
-    assert_eq!(formato.itens[1], sete);
-    let iteracao = Some(Iteracao::UmaPorVez);
-    let grupo = Item::Grupo {
-        caminho: None,
-        rotulo: None,
-        iteracao,
-        itens: vec![],
-    };
-    assert_eq!(formato.itens[2], grupo);
+    let esperado = [
+        r#"Campo(CampoDescrito { origem: Caminho("p"), rotulo: Some(Texto(1 bytes)), formato: Some("raw"), parametros: {"x": String("1"), "y": String("3")}, visibilidade: ExigirUmDe([Inteiro(1)]), separador: Some(Texto(1 bytes)), cifra: Some(Cifra { esquema: "z", tipo: None, rotulo: None }) })"#,
+        r#"Campo(CampoDescrito { origem: Fixo(Inteiro(7)), rotulo: Some(Texto(2 bytes)), formato: Some("raw"), parametros: {"x": String("1"), "y": String("2")}, visibilidade: Nunca, separador: Some(Texto(2 bytes)), cifra: Some(Cifra { esquema: "w", tipo: None, rotulo: None }) })"#,
+        "Grupo { caminho: None, rotulo: None, iteracao: Some(UmaPorVez), itens: [] }",
+    ];
+    let itens = formato.itens.iter().map(|item| format!("{item:?}"));
+    assert_eq!(itens.collect::<Vec<_>>(), esperado);
 
     json["display"]["definitions"]["a"]["params"]["x"] = json!("x".repeat(LIMITE_DESCRITOR / 2));
     let campo = json!({"path": "p", "$ref": referencia});
-    json["display"]["formats"]["f()"]["fields"] = json!([campo]);
+    json["display"]["formats"]["f(int8,int8)"]["fields"] = json!([campo]);
     assert!(ler(&json).is_ok());
-    json["display"]["formats"]["f()"]["fields"] = json!([campo, campo]);
+    json["display"]["formats"]["f(int8,int8)"]["fields"] = json!([campo, campo]);
     let erro = ler(&json).unwrap_err().to_string();
-    let esperado = "descritor recusado em display.formats.f().fields[1].$ref: referências demais";
+    let esperado =
+        "descritor recusado em display.formats.f(int8,int8).fields[1].$ref: referências demais";
     assert_eq!(erro, esperado);
 }
 

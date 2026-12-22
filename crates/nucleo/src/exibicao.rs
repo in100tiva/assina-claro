@@ -7,14 +7,18 @@ use alloc::{
     vec::Vec,
 };
 
-use alloy_dyn_abi::{Specifier, eip712::parser::EncodeType};
-use alloy_json_abi::Function;
+use alloy_dyn_abi::{
+    Specifier,
+    eip712::parser::{EncodeType, PropDef},
+};
+use alloy_json_abi::{Function, Param};
 use serde::{Deserialize, Deserializer, de::Error as _};
 use serde_json::{Map, Value};
 
 use crate::{
     Erro, Texto, Valor,
     descritor::{LIMITE_DESCRITOR, ler, recusa},
+    mensagem::tipo_canonico,
 };
 
 /// A chave se repete no caminho de cada campo, então precisa de teto. A maior do registro oficial
@@ -196,11 +200,14 @@ pub(crate) fn ler_formatos(
             let funcao = Function::parse(&chave).ok();
             let funcao = funcao.filter(|f| f.inputs.iter().all(|tipo| tipo.resolve().is_ok()));
             let funcao = funcao.ok_or_else(|| recusa(&onde, "função inválida"))?;
+            if !parametros_unicos(&funcao.inputs) {
+                return Err(recusa(&onde, "dois parâmetros com o mesmo nome"));
+            }
             if !seletores.insert(funcao.selector()) {
                 return Err(recusa(&onde, "mesmo seletor de outra função descrita"));
             }
-        } else if EncodeType::parse(&chave).is_err() {
-            return Err(recusa(&onde, "tipo de mensagem inválido"));
+        } else if !mensagem_valida(&chave) {
+            return Err(recusa(&onde, "não é um `encodeType` da EIP-712"));
         }
         if matches!(&formato.intent, Proposito::Lista(lista) if lista.is_empty()) {
             return Err(recusa(&format!("{onde}.intent"), "lista vazia"));
@@ -311,6 +318,28 @@ fn chave_valida(chave: &str) -> bool {
         && !chave.contains(char::is_control)
         && nome.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
         && nome.bytes().all(permitido)
+}
+
+/// Os campos apontam para o parâmetro pelo nome; sem nome, ele só não pode ser apontado.
+fn nomes_unicos<'a>(mut nomes: impl Iterator<Item = &'a str>) -> bool {
+    let mut vistos = BTreeSet::new();
+    nomes.all(|nome| nome.is_empty() || vistos.insert(nome))
+}
+
+fn parametros_unicos(parametros: &[Param]) -> bool {
+    nomes_unicos(parametros.iter().map(|p| p.name.as_str()))
+        && parametros.iter().all(|p| parametros_unicos(&p.components))
+}
+
+/// Só aceita a forma canônica: assim cada mensagem tem uma única chave.
+fn mensagem_valida(chave: &str) -> bool {
+    EncodeType::parse(chave).is_ok_and(|lida| {
+        let declarado = |nome: &str| lida.types.iter().any(|tipo| tipo.type_name == nome);
+        lida.types.iter().all(|tipo| {
+            let canonico = |p: &PropDef<'_>| tipo_canonico(p.ty.span(), declarado);
+            nomes_unicos(tipo.props.iter().map(|p| p.name)) && tipo.props.iter().all(canonico)
+        }) && lida.canonicalize().is_ok_and(|canonica| canonica == chave)
+    })
 }
 
 fn nao_vazia<'de, D: Deserializer<'de>>(leitor: D) -> Result<Vec<Valor>, D::Error> {

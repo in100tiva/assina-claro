@@ -1,4 +1,5 @@
 use alloc::vec::Vec;
+use core::fmt;
 
 use alloy_dyn_abi::{DynSolValue, Error as ErroAbi, JsonAbiExt};
 use alloy_json_abi::Function;
@@ -13,12 +14,20 @@ const MAX_ITENS: usize = 4096;
 const MAX_MEMORIA: usize = 8 * 1024 * 1024;
 
 /// Função e argumentos lidos dos dados de uma chamada.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Clone, PartialEq)]
 pub struct ChamadaLida {
     pub funcao: Function,
     pub argumentos: Vec<DynSolValue>,
     /// De onde veio a assinatura. Funções diferentes podem ter o mesmo seletor.
     pub confianca: Confianca,
+}
+
+/// Sem os valores: um argumento pode ser uma assinatura e não deve parar em log.
+impl fmt::Debug for ChamadaLida {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let (nome, total) = (&self.funcao.name, self.argumentos.len());
+        write!(f, "ChamadaLida({nome}, {total} argumentos)")
+    }
 }
 
 /// Lê os argumentos pela assinatura, como `transfer(address to,uint256 value)`.

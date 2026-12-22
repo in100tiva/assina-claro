@@ -85,6 +85,7 @@ fn preserva_nome_dos_parametros_e_confianca_recebida() {
     let got = lida.argumentos.iter().map(|v| para_json(v).unwrap());
     assert_eq!(nomes, ["to", "value"]);
     assert_eq!(lida.confianca, Confianca::SeletorProvavel);
+    assert_eq!(format!("{lida:?}"), "ChamadaLida(transfer, 2 argumentos)");
     assert_eq!(got.collect::<Vec<_>>(), caso.leitura.argumentos);
 }
 

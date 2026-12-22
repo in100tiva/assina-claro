@@ -15,7 +15,7 @@
 
 ## Antes de abrir o PR
 
-É preciso ter o [cargo-nextest](https://nexte.st/) e o [cargo-deny](https://embarkstudios.github.io/cargo-deny/) instalados. Rode os mesmos comandos do CI:
+É preciso ter o [cargo-nextest](https://nexte.st/), o [cargo-deny](https://embarkstudios.github.io/cargo-deny/) e um compilador C++ (usado pelos alvos de fuzzing) instalados. Rode os mesmos comandos do CI:
 
 ```sh
 cargo deny --locked --all-features check -D index-failure

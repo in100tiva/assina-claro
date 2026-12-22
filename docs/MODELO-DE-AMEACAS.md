@@ -18,6 +18,8 @@ Versão inicial. Todo PR que cria entrada de dados, conexão ou permissão atual
 | Rede errada na leitura da transação legada | Separar assinada de não assinada pelo EIP-155 antes de ler a rede | [#6](https://github.com/in100tiva/assina-claro/issues/6) |
 | Campo mostrado que não entra no hash assinado | Recusar campo extra, chave repetida e domínio diferente do declarado | [#7](https://github.com/in100tiva/assina-claro/issues/7) |
 | Assinatura que vale em qualquer rede ou contrato | Alertar quando o domínio não diz a rede ou o contrato | [#7](https://github.com/in100tiva/assina-claro/issues/7) |
+| Entrada maliciosa trava ou derruba o programa | Fuzzing das três leituras em cada PR e toda semana; caso de falha vira teste | [#8](https://github.com/in100tiva/assina-claro/issues/8) |
+| Falha explorável exposta pelo log do CI | O log informa só o alvo; a entrada fica fora dele | [#8](https://github.com/in100tiva/assina-claro/issues/8) |
 
 ## O que não prometemos
 

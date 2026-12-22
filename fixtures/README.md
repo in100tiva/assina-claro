@@ -40,6 +40,10 @@ Lista JSON em que cada item é `[campo, trocas]`.
 Cada entrada de `trocas` é um ponteiro JSON aplicado à `mensagem` de `fixtures/mensagens/eip712-mail.json`, e `null` remove o campo.
 A leitura de cada caso deve ser recusada citando `campo`.
 
+## Casos de fuzzing (`fixtures/fuzz/<alvo>/`)
+
+Reúne as sementes e as entradas que já derrubaram o núcleo em `calldata`, `transacao` e `mensagem`, sem extensão no nome. Em `calldata`, a primeira linha é a assinatura da função e o resto são os argumentos sem os 4 bytes do seletor.
+
 ## Privacidade
 
 Contratos conhecidos (USDC, DAI, WETH, Uniswap, BAYC, OpenSea, Permit2) são reais.

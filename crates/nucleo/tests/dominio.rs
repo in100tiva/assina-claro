@@ -14,9 +14,11 @@ fn limite_aceita_131072_bytes_e_recusa_um_a_mais() {
         limite: 131_072,
     });
     let msg = "entrada com 131073 bytes passa do limite de 131072";
-    let acima_bytes = Bytes::from(vec![0xab; LIMITE_BYTES + 1]);
-    let acima_hex = format!("0x{}", "ab".repeat(LIMITE_BYTES + 1));
-    for erro in [Dados::try_from(acima_bytes), Dados::de_hex(&acima_hex)] {
+    let acima = (
+        Bytes::from(vec![0xab; LIMITE_BYTES + 1]),
+        format!("0x{}", "ab".repeat(LIMITE_BYTES + 1)),
+    );
+    for erro in [Dados::try_from(acima.0), Dados::de_hex(&acima.1)] {
         assert_eq!(erro, esperado);
         assert_eq!(erro.unwrap_err().to_string(), msg);
     }
@@ -36,20 +38,15 @@ fn hex_invalido_devolve_erro_proprio_e_posicao_original() {
     assert_eq!(Dados::de_hex(""), Err(Erro::EntradaVazia));
     assert_eq!(Dados::de_hex("0xabc"), Err(Erro::HexImpar));
     assert_eq!(Dados::de_hex("a"), Err(Erro::HexImpar));
-    assert_eq!(
-        Dados::de_hex("0xabzd"),
-        Err(Erro::HexInvalido {
-            caractere: 'z',
-            posicao: 4
-        })
-    );
-    assert_eq!(
-        Dados::de_hex("abzd"),
-        Err(Erro::HexInvalido {
-            caractere: 'z',
-            posicao: 2
-        })
-    );
+    for (texto, posicao) in [("0xabzd", 4), ("abzd", 2)] {
+        assert_eq!(
+            Dados::de_hex(texto),
+            Err(Erro::HexInvalido {
+                caractere: 'z',
+                posicao
+            })
+        );
+    }
 }
 
 #[test]
@@ -85,14 +82,24 @@ fn texto_mantem_acento_e_aspas_e_escapa_invisiveis() {
 }
 
 #[test]
+fn texto_escapa_oito_brancos_e_omite_conteudo_no_debug() {
+    for c in "\u{115F}\u{1160}\u{2800}\u{3164}\u{FFA0}\u{13441}\u{13442}\u{1D159}".chars() {
+        let texto = Texto::novo(&format!("USDC{c}")).unwrap();
+        assert_eq!(texto.to_string(), format!("USDC\\u{{{:x}}}", c as u32));
+        assert!(!format!("{texto:?}").contains("USDC"));
+    }
+}
+
+#[test]
 fn ordem_de_risco_e_confianca() {
-    let riscos = [Risco::Atencao, Risco::Perigo, Risco::SemAlerta];
-    assert_eq!(riscos.into_iter().max(), Some(Risco::Perigo));
-    let confiancas = [
-        Confianca::DescritorOficial,
-        Confianca::SeletorProvavel,
-        Confianca::AbiConhecida,
-        Confianca::Desconhecida,
+    use Confianca::{AbiConhecida, Desconhecida, DescritorOficial, SeletorProvavel};
+    use Risco::{Atencao, Perigo, SemAlerta};
+    assert_eq!([Atencao, Perigo, SemAlerta].into_iter().max(), Some(Perigo));
+    let c = [
+        DescritorOficial,
+        SeletorProvavel,
+        AbiConhecida,
+        Desconhecida,
     ];
-    assert_eq!(confiancas.into_iter().min(), Some(Confianca::Desconhecida));
+    assert_eq!(c.into_iter().min(), Some(Desconhecida));
 }

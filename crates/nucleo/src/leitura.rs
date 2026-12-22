@@ -58,7 +58,7 @@ pub struct Campo {
 }
 
 /// Texto para a tela: nunca vazio, com caracteres de controle e invisíveis escapados.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct Texto(String);
 
 impl Texto {
@@ -70,12 +70,20 @@ impl Texto {
         for c in bruto.chars() {
             match c {
                 '"' | '\'' => texto.push(c),
-                // Braille em branco: visível para o Unicode, vazio na tela.
-                '\u{2800}' => texto.extend(c.escape_unicode()),
+                // Letras e símbolos para o Unicode, mas em branco na tela.
+                '\u{2800}' | '\u{13441}' | '\u{13442}' | '\u{1D159}' => {
+                    texto.extend(c.escape_unicode());
+                }
                 _ => texto.extend(c.escape_debug()),
             }
         }
         Ok(Self(texto))
+    }
+}
+
+impl fmt::Debug for Texto {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "Texto({} bytes)", self.0.len())
     }
 }
 

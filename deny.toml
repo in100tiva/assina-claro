@@ -6,7 +6,11 @@ unsound = "all"
 # Licença nova entra aqui no mesmo PR da dependência, com justificativa.
 allow = ["Apache-2.0", "MIT"]
 # unicode-ident só é usada na compilação, pelas macros de thiserror e alloy-primitives.
-exceptions = [{ allow = ["Unicode-3.0"], crate = "unicode-ident" }]
+# tiny-keccak só é usada na compilação, por macro do Alloy.
+exceptions = [
+    { allow = ["Unicode-3.0"], crate = "unicode-ident" },
+    { allow = ["CC0-1.0"], crate = "tiny-keccak" },
+]
 
 [bans]
 wildcards = "deny"

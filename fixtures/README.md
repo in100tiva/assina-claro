@@ -5,7 +5,7 @@ Estes arquivos JSON reúnem casos públicos para comparar com a saída do decodi
 ## Como adicionar um caso
 
 1. Crie o arquivo em `fixtures/chamadas/<nome>.json` ou `fixtures/mensagens/<nome>.json` (JSON indentado com 2 espaços).
-2. Rode `cargo nextest run -p nucleo --test acervo`. Nenhum código Rust precisa ser alterado.
+2. Rode `cargo nextest run -p nucleo`. Nenhum código Rust precisa ser alterado.
 
 ## Formato de chamadas (`fixtures/chamadas/`)
 

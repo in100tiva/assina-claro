@@ -1,0 +1,15 @@
+{
+  "descricao": "Depósito de 1 ETH para receber WETH",
+  "origem": {
+    "url": "https://repo.sourcify.dev/1/0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+    "nota": "Função deposit do contrato WETH9 na rede 1. Valor de 1 ETH é fictício."
+  },
+  "rede": 1,
+  "destino": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+  "valor": "1000000000000000000",
+  "calldata": "0xd0e30db0",
+  "leitura": {
+    "funcao": "deposit()",
+    "argumentos": []
+  }
+}

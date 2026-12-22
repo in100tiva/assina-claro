@@ -1,0 +1,18 @@
+{
+  "descricao": "Transferência de 25 USDC para Bruno",
+  "origem": {
+    "url": "https://repo.sourcify.dev/1/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "nota": "USDC é um proxy na rede 1; transfer vem da implementação FiatTokenV2_2. Destinatário e valor são fictícios."
+  },
+  "rede": 1,
+  "destino": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+  "valor": "0",
+  "calldata": "0xa9059cbb000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000017d7840",
+  "leitura": {
+    "funcao": "transfer(address,uint256)",
+    "argumentos": [
+      "0x2222222222222222222222222222222222222222",
+      "25000000"
+    ]
+  }
+}

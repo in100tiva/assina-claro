@@ -1,0 +1,18 @@
+{
+  "descricao": "Autorização total da coleção BAYC para o conduit do OpenSea",
+  "origem": {
+    "url": "https://repo.sourcify.dev/1/0xBC4CA0EdA7647A8aB7C2061c2E118A18a936f13D",
+    "nota": "Função setApprovalForAll do contrato BAYC na rede 1. BAYC e conduit do OpenSea são contratos reais."
+  },
+  "rede": 1,
+  "destino": "0xBC4CA0EdA7647A8aB7C2061c2E118A18a936f13D",
+  "valor": "0",
+  "calldata": "0xa22cb4650000000000000000000000001e0049783f008a0085193e00003d00cd54003c710000000000000000000000000000000000000000000000000000000000000001",
+  "leitura": {
+    "funcao": "setApprovalForAll(address,bool)",
+    "argumentos": [
+      "0x1E0049783F008A0085193E00003D00cd54003c71",
+      true
+    ]
+  }
+}

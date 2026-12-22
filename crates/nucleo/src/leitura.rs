@@ -58,7 +58,8 @@ pub struct Campo {
 }
 
 /// Texto para a tela: nunca vazio, com caracteres de controle e invisíveis escapados.
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, serde::Deserialize)]
+#[serde(try_from = "String")]
 pub struct Texto(String);
 
 impl Texto {
@@ -78,6 +79,14 @@ impl Texto {
             }
         }
         Ok(Self(texto))
+    }
+}
+
+impl TryFrom<String> for Texto {
+    type Error = Erro;
+
+    fn try_from(bruto: String) -> Result<Self, Erro> {
+        Self::novo(&bruto)
     }
 }
 

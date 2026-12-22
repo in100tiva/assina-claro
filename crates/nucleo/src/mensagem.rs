@@ -239,15 +239,20 @@ fn forma_unica(tipo: &DynSolType, valor: &Value) -> bool {
         (DynSolType::Bytes | DynSolType::FixedBytes(_), Value::String(texto)) => {
             texto.starts_with("0x")
         }
-        (DynSolType::Address, Value::String(texto)) => {
-            texto.strip_prefix("0x").is_some_and(|digitos| {
-                let minusculo = !digitos.bytes().any(|b| b.is_ascii_uppercase());
-                let maiusculo = !digitos.bytes().any(|b| b.is_ascii_lowercase());
-                minusculo || maiusculo || Address::parse_checksummed(texto, None).is_ok()
-            })
-        }
+        (DynSolType::Address, Value::String(texto)) => ler_endereco(texto).is_some(),
         _ => false,
     }
+}
+
+/// Com maiúsculas e minúsculas misturadas, o checksum EIP-55 tem de bater.
+pub(crate) fn ler_endereco(texto: &str) -> Option<Address> {
+    let digitos = texto.strip_prefix("0x")?;
+    let minusculo = !digitos.bytes().any(|b| b.is_ascii_uppercase());
+    let maiusculo = !digitos.bytes().any(|b| b.is_ascii_lowercase());
+    if minusculo || maiusculo {
+        return texto.parse().ok();
+    }
+    Address::parse_checksummed(texto, None).ok()
 }
 
 fn so_digitos(texto: &str, base: u32) -> bool {
@@ -299,7 +304,7 @@ fn recusa(campo: &str, motivo: &'static str) -> Erro {
 
 /// Em JSON válido há um `:` fora de texto por chave: se sobra algum, uma chave repetida sumiu
 /// na leitura, e a carteira poderia usar justamente o valor que sumiu.
-fn tem_chave_repetida(json: &str, lido: &Value) -> bool {
+pub(crate) fn tem_chave_repetida(json: &str, lido: &Value) -> bool {
     let (mut dentro_de_texto, mut escapado, mut chaves) = (false, false, 0);
     for byte in json.bytes() {
         match byte {

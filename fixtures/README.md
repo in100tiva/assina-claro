@@ -40,6 +40,20 @@ Lista JSON em que cada item é `[campo, trocas]`.
 Cada entrada de `trocas` é um ponteiro JSON aplicado à `mensagem` de `fixtures/mensagens/eip712-mail.json`, e `null` remove o campo.
 A leitura de cada caso deve ser recusada citando `campo`.
 
+## Descritores ERC-7730 (`fixtures/descritores/`)
+
+Vinte descritores copiados sem alteração do [registro oficial](https://github.com/ethereum/clear-signing-erc7730-registry), no commit `97e600571eaee44b0cd06ef11ca483967e34143e`, sob licença [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
+O nome do arquivo é a pasta de origem seguida do nome original, em minúsculas e sem o prefixo do tipo.
+
+## Formato de recusas de descritor (`fixtures/recusas/erc7730.json`)
+
+Cada item muda um descritor da amostra e tem de ser recusado:
+
+- `arquivo`: nome em `fixtures/descritores/`.
+- `em`: ponteiro JSON do campo que muda.
+- `valor`: o que entra no lugar; sem `valor`, o campo é removido.
+- `erro`: campo e motivo que a recusa precisa informar.
+
 ## Casos de fuzzing (`fixtures/fuzz/<alvo>/`)
 
 Reúne as sementes e as entradas que já derrubaram o núcleo em `calldata`, `transacao` e `mensagem`, sem extensão no nome. Em `calldata`, a primeira linha é a assinatura da função e o resto são os argumentos sem os 4 bytes do seletor.

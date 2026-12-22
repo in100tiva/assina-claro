@@ -18,7 +18,7 @@
 É preciso ter o [cargo-nextest](https://nexte.st/) e o [cargo-deny](https://embarkstudios.github.io/cargo-deny/) instalados. Rode os mesmos comandos do CI:
 
 ```sh
-cargo deny --locked --all-features check
+cargo deny --locked --all-features check -D index-failure
 cargo fmt --all -- --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
 cargo build --locked -p nucleo --target riscv32imac-unknown-none-elf

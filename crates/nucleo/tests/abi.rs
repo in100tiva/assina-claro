@@ -26,7 +26,8 @@ fn para_json(v: &DynSolValue) -> Result<Value, String> {
         DynSolValue::Uint(n, _) => Ok(Value::String(n.to_string())),
         DynSolValue::Int(n, _) => Ok(Value::String(n.to_string())),
         DynSolValue::Bytes(b) => Ok(Value::String(format!("0x{}", hex::encode(b)))),
-        DynSolValue::FixedBytes(b, _) => Ok(Value::String(format!("0x{}", hex::encode(b)))),
+        DynSolValue::FixedBytes(b, n) => Ok(Value::String(format!("0x{}", hex::encode(&b[..*n])))),
+        DynSolValue::String(s) => Ok(Value::String(s.clone())),
         DynSolValue::Bool(f) => Ok(Value::Bool(*f)),
         DynSolValue::Array(v) | DynSolValue::FixedArray(v) | DynSolValue::Tuple(v) => v
             .iter()

@@ -20,7 +20,14 @@ jobs:
         run: rustup toolchain install
       - uses: taiki-e/install-action@cb21635faa06ceaf680d847699fdb2eecaf38b39 # v2.91.6
         with:
-          tool: nextest@0.9.154
+          tool: nextest@0.9.154,cargo-deny@0.22.3,zizmor@1.33.1
+      - name: Conferir workflows
+        run: zizmor --persona pedantic --min-severity medium --strict-collection .github
+        env:
+          # Conferir a origem e os alertas das Actions exige consultar o GitHub.
+          GH_TOKEN: ${{ github.token }}
+      - name: Conferir dependências
+        run: cargo deny --locked --all-features check -D index-failure
       - name: Conferir formatação
         run: cargo fmt --all -- --check
       - name: Conferir lints

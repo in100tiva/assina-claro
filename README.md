@@ -1,6 +1,6 @@
 # Assina Claro
 
-> **Estado:** planejamento. Ainda não há código funcionando.
+> **Estado:** em construção. A leitura de transações ainda não funciona.
 
 Muita gente perde fundos porque assina uma transação que não consegue ler. O Assina Claro transforma os dados da transação em uma frase clara e destaca os riscos.
 

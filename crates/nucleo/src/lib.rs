@@ -8,6 +8,7 @@
 extern crate alloc;
 
 mod abi;
+mod descritor;
 mod entrada;
 mod erro;
 mod leitura;
@@ -15,6 +16,10 @@ mod mensagem;
 mod transacao;
 
 pub use abi::{ChamadaLida, decodificar};
+pub use descritor::{
+    Contexto, ContextoDeMensagem, Contrato, Descritor, Dominio, Fabrica, Implantacao,
+    LIMITE_DESCRITOR, Mapa, Metadados, Token, Valor, ler_descritor,
+};
 pub use entrada::{Chamada, Dados, Entrada, LIMITE_BYTES};
 pub use erro::Erro;
 pub use leitura::{Ativo, Campo, Confianca, Intencao, Risco, Texto};

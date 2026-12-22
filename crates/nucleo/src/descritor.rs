@@ -1,5 +1,5 @@
 //! Descritores ERC-7730 v2. O padrão ainda é rascunho: os nomes e a estrutura dele ficam só
-//! neste arquivo, e o resto do núcleo usa os tipos públicos daqui.
+//! aqui e em `exibicao.rs`, e o resto do núcleo usa os tipos públicos dos dois.
 
 use alloc::{
     collections::BTreeMap,
@@ -12,24 +12,26 @@ use core::num::NonZeroU64;
 use alloy_primitives::{Address, B256};
 use serde::{
     Deserialize, Deserializer,
-    de::{DeserializeOwned, Error as _, IgnoredAny},
+    de::{DeserializeOwned, Error as _},
 };
 use serde_json::Value;
 
 use crate::{
     Erro, Texto,
+    exibicao::{ExibicaoExterna, Formato, ler_formatos},
     mensagem::{ler_endereco, tem_chave_repetida},
 };
 
 /// O maior descritor do registro oficial tem 241 KB.
 pub const LIMITE_DESCRITOR: usize = 1024 * 1024;
 
-/// Onde o descritor vale e o que ele diz sobre o contrato. A parte `display` só passa pela
-/// conferência geral de valores.
+/// Onde o descritor vale, o que ele diz sobre o contrato e como explica cada função ou mensagem.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Descritor {
     pub contexto: Contexto,
     pub metadados: Metadados,
+    /// A chave é a função com o nome dos parâmetros ou o `encodeType` da mensagem.
+    pub formatos: BTreeMap<String, Formato>,
 }
 
 /// Onde o descritor vale. Quem usa confere tudo o que estiver preenchido; contexto vazio descreve
@@ -175,8 +177,7 @@ struct Externo {
     context: ContextoExterno,
     #[serde(default)]
     metadata: Metadados,
-    #[serde(rename = "display")]
-    _exibicao: BTreeMap<String, IgnoredAny>,
+    display: ExibicaoExterna,
 }
 
 #[derive(Deserialize)]
@@ -210,15 +211,17 @@ pub fn ler_descritor(json: &str) -> Result<Descritor, Erro> {
         return Err(recusa("includes", "falta juntar o arquivo incluído"));
     }
     conferir_valores(&raiz, false).map_err(|(onde, motivo)| recusa(&onde, motivo))?;
-    let externo: Externo = ler(raiz)?;
+    let externo: Externo = ler(raiz, "")?;
     let contexto = match (externo.context.contract, externo.context.eip712) {
         (Some(contrato), None) => Contexto::Contrato(contrato),
         (None, Some(mensagem)) => Contexto::Mensagem(mensagem),
         _ => return Err(recusa("context", "aceita só um: `contract` ou `eip712`")),
     };
+    let de_contrato = matches!(contexto, Contexto::Contrato(_));
     Ok(Descritor {
         contexto,
         metadados: externo.metadata,
+        formatos: ler_formatos(externo.display, de_contrato)?,
     })
 }
 
@@ -266,12 +269,12 @@ fn usa_lista(chave: &str) -> bool {
 }
 
 /// Aponta o campo pelo caminho e, quando a chave falta ou sobra, pelo nome dela.
-fn ler<T: DeserializeOwned>(valor: Value) -> Result<T, Erro> {
+pub(crate) fn ler<T: DeserializeOwned>(valor: Value, onde: &str) -> Result<T, Erro> {
     serde_path_to_error::deserialize(valor).map_err(|erro| {
         let caminho = erro.path().to_string();
         let caminho = match caminho.as_str() {
-            "." => String::new(),
-            campo => format!(".{campo}"),
+            "." => onde.into(),
+            campo => format!("{onde}.{campo}"),
         };
         let mensagem = erro.inner().to_string();
         let ausente = mensagem
@@ -295,7 +298,7 @@ fn talvez_endereco<'de, D: Deserializer<'de>>(leitor: D) -> Result<Option<Addres
 }
 
 /// `caminho` começa com um ponto; na raiz não há nome de campo.
-fn recusa(caminho: &str, motivo: &'static str) -> Erro {
+pub(crate) fn recusa(caminho: &str, motivo: &'static str) -> Erro {
     let campo = caminho.strip_prefix('.').unwrap_or(caminho);
     match Texto::novo(campo).or_else(|_| Texto::novo("descritor")) {
         Ok(campo) => Erro::DescritorInvalido { campo, motivo },

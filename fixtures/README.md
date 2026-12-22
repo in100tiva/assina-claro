@@ -63,3 +63,8 @@ Reúne as sementes e as entradas que já derrubaram o núcleo em `calldata`, `tr
 Contratos conhecidos (USDC, DAI, WETH, Uniswap, BAYC, OpenSea, Permit2) são reais.
 Endereços de pessoas são sempre fictícios (`0x1111…`, `0x2222…`) ou do exemplo oficial da EIP-712.
 Hashes de transações reais não entram no acervo porque permitem rastrear a carteira da pessoa na rede.
+
+## Formatos de campo (`fixtures/formatos/erc7730.json`)
+
+Um descritor inventado e os casos aplicados nele. Cada caso troca o campo `fields[0]` por `campo` e
+compara o resultado com `lido`: a origem e o formato, ou a mensagem de recusa.

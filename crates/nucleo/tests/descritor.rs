@@ -4,12 +4,13 @@ use std::path::Path;
 
 use alloy_primitives::B256;
 use nucleo::{
-    Contexto, Descritor, Erro, Implantacao, Item, LIMITE_DESCRITOR, Origem, Proposito, Texto,
-    Valor, Visibilidade, ler_descritor,
+    CampoDescrito, Contexto, Descritor, Erro, Exibicao, Implantacao, Item, LIMITE_DESCRITOR,
+    Origem, Proposito, Texto, Valor, Visibilidade, ler_descritor,
 };
 use serde_json::{Value, json};
 
 const RECUSAS: &str = include_str!("../../../fixtures/recusas/erc7730.json");
+const FORMATOS: &str = include_str!("../../../fixtures/formatos/erc7730.json");
 
 /// Descritores oficiais, sem alteração, pelo nome do arquivo.
 fn amostra() -> BTreeMap<String, Value> {
@@ -91,11 +92,8 @@ fn conferir_item(item: &Item, json: &Value, definicoes: &Value) {
     };
     assert!(origem, "{json}");
     assert_eq!(campo.rotulo, texto(valor("label")));
-    assert_eq!(campo.formato.as_deref(), valor("format").as_str());
+    assert_eq!(campo.exibicao.is_some(), valor("format").is_string());
     assert_eq!(campo.separador, texto(valor("separator")));
-    let mut parametros = modelo["params"].as_object().cloned().unwrap_or_default();
-    parametros.extend(json["params"].as_object().cloned().unwrap_or_default());
-    assert_eq!(campo.parametros, parametros);
     let esquema = campo.cifra.as_ref().map(|cifra| cifra.esquema.as_str());
     assert_eq!(esquema, valor("encryption")["scheme"].as_str());
     let (regra, opcoes) = match &campo.visibilidade {
@@ -149,10 +147,10 @@ fn referencia_completa_o_campo_e_copia_ate_o_limite() {
     let mut json = amostra()["maya-mayachainrouter.json"].clone();
     let referencia = "$.display.definitions.a";
     json["display"] = json!({
-        "definitions": {"a": {"label": "A", "format": "raw", "params": {"x": "1", "y": "2", "z": "4", "wPath": "5"},
+        "definitions": {"b": {"format": "nftName"}, "c": {"format": "calldata"}, "d": {"format": "date"}, "e": {"format": "unit"}, "g": {"format": "enum"}, "a": {"label": "A", "format": "tokenAmount", "params": {"tokenPath": "t", "chainId": 1, "threshold": "1", "message": "2"},
             "visible": {"mustMatch": [1]}, "separator": "S", "encryption": {"scheme": "z"}}},
         "formats": {"f(int8,int8)": {"intent": {"Ação": "Trocar"}, "fields": [
-            {"path": "p", "$ref": referencia, "params": {"y": "3", "zPath": "6", "w": "7"}},
+            {"path": "p", "$ref": referencia, "params": {"token": "0x00000000000000000000000000000000000000aa", "chainIdPath": "r", "message": "333"}},
             {"value": 7, "$ref": referencia, "label": "BB", "visible": "never", "separator": "TT", "encryption": {"scheme": "w"}},
             {"iteration": "sequential", "fields": []}]}}
     });
@@ -160,20 +158,61 @@ fn referencia_completa_o_campo_e_copia_ate_o_limite() {
     let par = (Texto::novo("Ação").unwrap(), Texto::novo("Trocar").unwrap());
     assert_eq!(formato.proposito, Proposito::Lista(BTreeMap::from([par])));
     let esperado = [
-        r#"Campo(CampoDescrito { origem: Caminho("p"), rotulo: Some(Texto(1 bytes)), formato: Some("raw"), parametros: {"w": String("7"), "x": String("1"), "y": String("3"), "zPath": String("6")}, visibilidade: ExigirUmDe([Inteiro(1)]), separador: Some(Texto(1 bytes)), cifra: Some(Cifra { esquema: "z", tipo: None, rotulo: None }) })"#,
-        r#"Campo(CampoDescrito { origem: Fixo(Inteiro(7)), rotulo: Some(Texto(2 bytes)), formato: Some("raw"), parametros: {"wPath": String("5"), "x": String("1"), "y": String("2"), "z": String("4")}, visibilidade: Nunca, separador: Some(Texto(2 bytes)), cifra: Some(Cifra { esquema: "w", tipo: None, rotulo: None }) })"#,
+        r#"Campo(CampoDescrito { origem: Caminho("p"), rotulo: Some(Texto(1 bytes)), exibicao: Some(QuantiaDeToken { token: Some(Fixo(0x00000000000000000000000000000000000000aa)), rede: Some(Caminho("r")), nativos: [], teto: Teto { valor: Some(1), mensagem: Some(Texto(3 bytes)) } }), visibilidade: ExigirUmDe([Inteiro(1)]), separador: Some(Texto(1 bytes)), cifra: Some(Cifra { esquema: "z", tipo: None, rotulo: None }) })"#,
+        r#"Campo(CampoDescrito { origem: Fixo(Inteiro(7)), rotulo: Some(Texto(2 bytes)), exibicao: Some(QuantiaDeToken { token: Some(Caminho("t")), rede: Some(Fixo(1)), nativos: [], teto: Teto { valor: Some(1), mensagem: Some(Texto(1 bytes)) } }), visibilidade: Nunca, separador: Some(Texto(2 bytes)), cifra: Some(Cifra { esquema: "w", tipo: None, rotulo: None }) })"#,
         "Grupo { caminho: None, rotulo: None, iteracao: Some(UmaPorVez), itens: [] }",
     ];
     let itens = formato.itens.iter().map(|item| format!("{item:?}"));
     assert_eq!(itens.collect::<Vec<_>>(), esperado);
 
-    json["display"]["definitions"]["a"]["params"]["x"] = json!("x".repeat(LIMITE_DESCRITOR / 2));
+    json["display"]["definitions"]["a"]["params"]["message"] =
+        json!("x".repeat(LIMITE_DESCRITOR / 2));
     let campo = json!({"path": "p", "$ref": referencia});
     json["display"]["formats"]["f(int8,int8)"]["fields"] = json!([campo]);
     assert!(ler(&json).is_ok());
     json["display"]["formats"]["f(int8,int8)"]["fields"] = json!([campo, campo]);
     let erro = ler(&json).unwrap_err().to_string();
     assert!(erro.ends_with("fields[1].$ref: referências demais"));
+
+    json["metadata"]["constants"] = json!({"c": "x".repeat(LIMITE_DESCRITOR / 2)});
+    let campo = json!({"value": "$.metadata.constants.c", "format": "raw"});
+    json["display"]["definitions"] =
+        json!({"a": {"format": "amount", "params": {"message": "$.metadata.constants.c"}}});
+    json["display"]["formats"]["f(int8,int8)"]["fields"] = json!([campo, campo]);
+    assert!(ler(&json).is_ok());
+    json["display"]["formats"]["f(int8,int8)"]["fields"] = json!([campo, campo, campo]);
+    let erro = ler(&json).unwrap_err().to_string();
+    assert!(erro.ends_with("fields[2].value: constantes demais"));
+}
+
+/// O `Debug` de [`Texto`] só mostra o tamanho.
+fn texto_do_formato(campo: &CampoDescrito) -> Option<&Texto> {
+    match campo.exibicao.as_deref()? {
+        Exibicao::Quantia(teto) | Exibicao::QuantiaDeToken { teto, .. } => teto.mensagem.as_ref(),
+        Exibicao::Unidade { base, .. } => base.as_ref(),
+        _ => None,
+    }
+}
+
+#[test]
+fn cada_formato_e_lido_ou_recusado_como_na_tabela() {
+    let mut tabela: Value = serde_json::from_str(FORMATOS).unwrap();
+    let casos = tabela["casos"].take();
+    for caso in casos.as_array().unwrap() {
+        let json = &mut tabela["descritor"];
+        json["display"]["formats"]["f()"]["fields"][0] = caso["campo"].clone();
+        let lido = match ler(json) {
+            Ok(descritor) => match &descritor.formatos["f()"].itens[0] {
+                Item::Campo(campo) => {
+                    let texto = texto_do_formato(campo).map(Texto::to_string);
+                    format!("{:?} {:?} {texto:?}", campo.origem, campo.exibicao)
+                }
+                grupo => unreachable!("{grupo:?}"),
+            },
+            Err(erro) => erro.to_string(),
+        };
+        assert_eq!(caso["lido"], lido, "{}", caso["campo"]);
+    }
 }
 
 #[test]

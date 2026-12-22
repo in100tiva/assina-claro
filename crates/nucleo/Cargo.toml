@@ -19,7 +19,8 @@ float_arithmetic = "deny"
 [dependencies]
 alloy-dyn-abi = { version = "1.8.1", default-features = false }
 alloy-json-abi = { version = "1.8.1", default-features = false }
-alloy-primitives = { version = "1.8.1", default-features = false }
+alloy-primitives = { version = "1.8.1", default-features = false, features = ["rlp"] }
+alloy-rlp = { version = "0.3.17", default-features = false }
 alloy-sol-types = { version = "1.8.1", default-features = false }
 thiserror = { version = "2", default-features = false }
 

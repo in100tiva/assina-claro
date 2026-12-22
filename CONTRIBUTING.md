@@ -13,6 +13,17 @@
 - Dependência nova vem com a justificativa no PR.
 - Decisão difícil de desfazer vira ADR em `docs/adr/`.
 
+## Antes de abrir o PR
+
+É preciso ter o [cargo-nextest](https://nexte.st/) instalado. Rode os mesmos comandos do CI:
+
+```sh
+cargo fmt --all -- --check
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo build --locked -p nucleo --target riscv32imac-unknown-none-elf
+cargo nextest run --locked --workspace
+```
+
 ## Dados e privacidade
 
 Nunca envie chave privada, frase de recuperação, certificado, CPF ou carteira pessoal em issue, PR ou teste. Use dados fictícios.

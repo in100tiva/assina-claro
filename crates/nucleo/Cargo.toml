@@ -1,0 +1,16 @@
+[package]
+name = "nucleo"
+description = "Biblioteca pura do Assina Claro, sem acesso a rede, disco ou tela."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"

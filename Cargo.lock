@@ -12,7 +12,10 @@ dependencies = [
  "alloy-primitives",
  "alloy-sol-type-parser",
  "alloy-sol-types",
+ "derive_more",
  "itoa",
+ "serde",
+ "serde_json",
  "winnow",
 ]
 
@@ -131,6 +134,7 @@ checksum = "1489e47bc5d88964e2679d6535f6b9051e1b546c1cdbf183d9393933460e6bdb"
 dependencies = [
  "alloy-primitives",
  "alloy-sol-macro",
+ "serde",
 ]
 
 [[package]]

@@ -7,9 +7,11 @@ unsound = "all"
 allow = ["Apache-2.0", "MIT"]
 # unicode-ident só é usada na compilação, pelas macros de thiserror e alloy-primitives.
 # tiny-keccak só é usada na compilação, por macro do Alloy.
+# foldhash é a tabela de hash usada pelo Alloy.
 exceptions = [
     { allow = ["Unicode-3.0"], crate = "unicode-ident" },
     { allow = ["CC0-1.0"], crate = "tiny-keccak" },
+    { allow = ["Zlib"], crate = "foldhash" },
 ]
 
 [bans]

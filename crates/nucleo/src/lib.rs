@@ -7,10 +7,12 @@
 
 extern crate alloc;
 
+mod abi;
 mod entrada;
 mod erro;
 mod leitura;
 
+pub use abi::{ChamadaLida, decodificar};
 pub use entrada::{Chamada, Dados, Entrada, LIMITE_BYTES};
 pub use erro::Erro;
 pub use leitura::{Ativo, Campo, Confianca, Intencao, Risco, Texto};

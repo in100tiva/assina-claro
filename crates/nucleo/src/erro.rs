@@ -11,4 +11,20 @@ pub enum Erro {
     HexImpar,
     #[error("texto de exibição vazio")]
     TextoVazio,
+    #[error("assinatura de função inválida")]
+    AssinaturaInvalida,
+    #[error("dados sem os 4 bytes que identificam a função")]
+    SemSeletor,
+    #[error("os dados chamam outra função, não a da assinatura")]
+    SeletorDiferente,
+    #[error("faltam bytes para os argumentos da função")]
+    DadosTruncados,
+    #[error("os argumentos não seguem os tipos da função")]
+    ArgumentosInvalidos,
+    #[error("argumentos aninhados ou numerosos demais para ler")]
+    ArgumentosDemais,
+    #[error("{bytes} bytes sobram no fim, sem explicação")]
+    SobraNoFim { bytes: usize },
+    #[error("argumentos codificados de forma fora do padrão")]
+    NaoCanonico,
 }

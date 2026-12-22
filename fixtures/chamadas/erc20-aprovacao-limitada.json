@@ -1,0 +1,18 @@
+{
+  "descricao": "Aprovação limitada de 100 USDC para o Permit2",
+  "origem": {
+    "url": "https://repo.sourcify.dev/1/0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    "nota": "USDC é um proxy na rede 1; approve vem da implementação FiatTokenV2_2. Permit2 é real; valor é fictício."
+  },
+  "rede": 1,
+  "destino": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+  "valor": "0",
+  "calldata": "0x095ea7b3000000000000000000000000000000000022d473030f116ddee9f6b43ac78ba30000000000000000000000000000000000000000000000000000000005f5e100",
+  "leitura": {
+    "funcao": "approve(address,uint256)",
+    "argumentos": [
+      "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+      "100000000"
+    ]
+  }
+}

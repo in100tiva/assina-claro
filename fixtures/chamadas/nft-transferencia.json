@@ -1,0 +1,19 @@
+{
+  "descricao": "Transferência segura do NFT BAYC #1234 de Ana para Bruno",
+  "origem": {
+    "url": "https://repo.sourcify.dev/1/0xBC4CA0EdA7647A8aB7C2061c2E118A18a936f13D",
+    "nota": "Função safeTransferFrom do contrato BAYC na rede 1. Ana, Bruno e identificador do token são fictícios."
+  },
+  "rede": 1,
+  "destino": "0xBC4CA0EdA7647A8aB7C2061c2E118A18a936f13D",
+  "valor": "0",
+  "calldata": "0x42842e0e0000000000000000000000001111111111111111111111111111111111111111000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000000000000000004d2",
+  "leitura": {
+    "funcao": "safeTransferFrom(address,address,uint256)",
+    "argumentos": [
+      "0x1111111111111111111111111111111111111111",
+      "0x2222222222222222222222222222222222222222",
+      "1234"
+    ]
+  }
+}

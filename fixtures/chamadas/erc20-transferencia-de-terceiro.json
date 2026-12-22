@@ -1,0 +1,19 @@
+{
+  "descricao": "Transferência de 1,5 DAI de Ana para Bruno por terceiro autorizado",
+  "origem": {
+    "url": "https://repo.sourcify.dev/1/0x6B175474E89094C44Da98b954EedeAC495271d0F",
+    "nota": "Função transferFrom do contrato DAI na rede 1. Ana, Bruno e valor são fictícios."
+  },
+  "rede": 1,
+  "destino": "0x6B175474E89094C44Da98b954EedeAC495271d0F",
+  "valor": "0",
+  "calldata": "0x23b872dd0000000000000000000000001111111111111111111111111111111111111111000000000000000000000000222222222222222222222222222222222222222200000000000000000000000000000000000000000000000014d1120d7b160000",
+  "leitura": {
+    "funcao": "transferFrom(address,address,uint256)",
+    "argumentos": [
+      "0x1111111111111111111111111111111111111111",
+      "0x2222222222222222222222222222222222222222",
+      "1500000000000000000"
+    ]
+  }
+}

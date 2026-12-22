@@ -255,7 +255,7 @@ pub(crate) fn ler_endereco(texto: &str) -> Option<Address> {
     Address::parse_checksummed(texto, None).ok()
 }
 
-fn so_digitos(texto: &str, base: u32) -> bool {
+pub(crate) fn so_digitos(texto: &str, base: u32) -> bool {
     !texto.is_empty() && texto.chars().all(|c| c.is_digit(base))
 }
 

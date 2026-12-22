@@ -1,5 +1,5 @@
 //! Descritores ERC-7730 v2. O padrão ainda é rascunho: os nomes e a estrutura dele ficam só
-//! aqui e em `exibicao.rs`, e o resto do núcleo usa os tipos públicos dos dois.
+//! aqui, em `exibicao.rs` e em `formato.rs`, e o resto do núcleo usa os tipos públicos dos três.
 
 use alloc::{
     collections::BTreeMap,
@@ -220,8 +220,8 @@ pub fn ler_descritor(json: &str) -> Result<Descritor, Erro> {
     let de_contrato = matches!(contexto, Contexto::Contrato(_));
     Ok(Descritor {
         contexto,
+        formatos: ler_formatos(externo.display, &externo.metadata, de_contrato)?,
         metadados: externo.metadata,
-        formatos: ler_formatos(externo.display, de_contrato)?,
     })
 }
 

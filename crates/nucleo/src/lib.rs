@@ -12,6 +12,7 @@ mod descritor;
 mod entrada;
 mod erro;
 mod exibicao;
+mod formato;
 mod leitura;
 mod mensagem;
 mod transacao;
@@ -26,6 +27,7 @@ pub use erro::Erro;
 pub use exibicao::{
     CampoDescrito, Cifra, Formato, Item, Iteracao, Origem, Proposito, Visibilidade,
 };
+pub use formato::{Codificacao, Exibicao, Fonte, NomeDeEndereco, Teto, TipoDeEndereco};
 pub use leitura::{Ativo, Campo, Confianca, Intencao, Risco, Texto};
 pub use mensagem::{Alerta, MensagemLida, ler_mensagem};
 pub use transacao::{Acesso, Delegacao, Envelope, Transacao, ler_transacao};

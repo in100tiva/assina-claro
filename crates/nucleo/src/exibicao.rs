@@ -1,6 +1,7 @@
 //! Parte `display` do descritor: quais funções e mensagens ele explica e quais campos mostra.
 
 use alloc::{
+    boxed::Box,
     collections::{BTreeMap, BTreeSet},
     format,
     string::{String, ToString},
@@ -13,9 +14,10 @@ use serde::{Deserialize, Deserializer, de::Error as _};
 use serde_json::{Map, Value};
 
 use crate::{
-    Erro, Texto, Valor,
+    Erro, Metadados, Texto, Valor,
     abi::ler_funcao,
     descritor::{LIMITE_DESCRITOR, ler, recusa},
+    formato::{Exibicao, ler_exibicao, nome_em},
     mensagem::tipo_canonico,
 };
 
@@ -56,9 +58,8 @@ pub enum Item {
 pub struct CampoDescrito {
     pub origem: Origem,
     pub rotulo: Option<Texto>,
-    /// Nome do formato e parâmetros do descritor, já juntos com os da definição e sem conferir.
-    pub formato: Option<String>,
-    pub parametros: Map<String, Value>,
+    /// Só falta quando o campo nunca aparece.
+    pub exibicao: Option<Box<Exibicao>>,
     pub visibilidade: Visibilidade,
     /// Texto mostrado antes de cada item de uma lista.
     pub separador: Option<Texto>,
@@ -69,7 +70,7 @@ pub struct CampoDescrito {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Origem {
     Caminho(String),
-    /// Texto sem escapar: passe por [`Texto`] antes de mostrar.
+    /// Constante já no lugar. Texto sem escapar: passe por [`Texto`] antes de mostrar.
     Fixo(Valor),
 }
 
@@ -158,15 +159,17 @@ struct CampoExterno {
     encryption: Option<Cifra>,
 }
 
-/// Definições com o tamanho de cada uma. Cada referência copia a sua, e o total copiado tem teto:
-/// sem ele, um descritor de 1 MiB viraria gigabytes.
-struct Definicoes {
+/// Definições com o tamanho de cada uma. Cada uso copia a definição ou a constante, e o total
+/// copiado tem teto: sem ele, um descritor de 1 MiB viraria gigabytes.
+pub(crate) struct Definicoes<'a> {
+    pub(crate) metadados: &'a Metadados,
     lidas: BTreeMap<String, (CampoExterno, usize)>,
     copiado: usize,
 }
 
 pub(crate) fn ler_formatos(
     exibicao: ExibicaoExterna,
+    metadados: &Metadados,
     de_contrato: bool,
 ) -> Result<BTreeMap<String, Formato>, Erro> {
     let mut lidas = BTreeMap::new();
@@ -177,10 +180,39 @@ pub(crate) fn ler_formatos(
         if campo.referencia.is_some() || campo.path.is_some() || campo.value.is_some() {
             return Err(recusa(&onde, "não aceita `$ref`, `path` nem `value`"));
         }
-        conferir_params(&campo, &onde)?;
+        if campo.format.is_none() && !campo.params.is_empty() {
+            let onde = format!("{onde}.format");
+            return Err(recusa(&onde, "falta para usar `params`"));
+        }
         lidas.insert(nome, (campo, tamanho));
     }
-    let mut definicoes = Definicoes { lidas, copiado: 0 };
+    let mut definicoes = Definicoes {
+        metadados,
+        lidas: BTreeMap::new(),
+        copiado: 0,
+    };
+    for (nome, (campo, _)) in &lidas {
+        let Some(formato) = &campo.format else {
+            continue;
+        };
+        let onde = format!(".display.definitions.{nome}");
+        let mut params = campo.params.clone();
+        // O campo que usa a definição pode trazer o obrigatório; a falta dele não esconde o resto.
+        let obrigatorio = match formato.as_str() {
+            "nftName" => Some(("collectionPath", "x")),
+            "calldata" => Some(("calleePath", "x")),
+            "date" => Some(("encoding", "timestamp")),
+            "unit" => Some(("base", "x")),
+            _ => None,
+        };
+        if let Some((nome, valor)) = obrigatorio
+            && !params.contains_key(nome.trim_end_matches("Path"))
+        {
+            params.entry(nome).or_insert_with(|| valor.into());
+        }
+        ler_exibicao(formato, params, &mut definicoes, &onde)?;
+    }
+    definicoes.lidas = lidas;
     let mut seletores = BTreeSet::new();
     let mut formatos = BTreeMap::new();
     for (chave, formato) in exibicao.formats {
@@ -212,7 +244,7 @@ pub(crate) fn ler_formatos(
     Ok(formatos)
 }
 
-impl Definicoes {
+impl Definicoes<'_> {
     fn ler_itens(&mut self, itens: Vec<Value>, onde: &str) -> Result<Vec<Item>, Erro> {
         let ler = |(i, item)| self.ler_item(item, &format!("{onde}.fields[{i}]"));
         itens.into_iter().enumerate().map(ler).collect()
@@ -237,21 +269,55 @@ impl Definicoes {
         if let Some(referencia) = &campo.referencia {
             self.completar(&referencia.clone(), &mut campo, onde)?;
         }
-        conferir_params(&campo, onde)?;
         let origem = match (campo.path, campo.value) {
             (Some(caminho), None) => Origem::Caminho(caminho),
-            (None, Some(valor)) => Origem::Fixo(valor),
+            (None, Some(valor)) => self
+                .trocar_constante(valor)
+                .map(Origem::Fixo)
+                .map_err(|motivo| recusa(&format!("{onde}.value"), motivo))?,
             _ => return Err(recusa(onde, "aceita só um: `path` ou `value`")),
+        };
+        let visibilidade = campo.visible.unwrap_or(Visibilidade::Sempre);
+        let oculto = matches!(
+            visibilidade,
+            Visibilidade::Nunca | Visibilidade::ExigirUmDe(_)
+        );
+        let exibicao = match campo.format {
+            Some(nome) => Some(Box::new(ler_exibicao(&nome, campo.params, self, onde)?)),
+            None if oculto && campo.params.is_empty() => None,
+            None => return Err(recusa(&format!("{onde}.format"), "campo ausente")),
         };
         Ok(Item::Campo(CampoDescrito {
             origem,
             rotulo: campo.label,
-            formato: campo.format,
-            parametros: campo.params,
-            visibilidade: campo.visible.unwrap_or(Visibilidade::Sempre),
+            exibicao,
+            visibilidade,
             separador: campo.separator,
             cifra: campo.encryption,
         }))
+    }
+
+    /// Troca `$.metadata.constants.x` pela constante.
+    pub(crate) fn trocar_constante(&mut self, valor: Valor) -> Result<Valor, &'static str> {
+        let constantes = &self.metadados.constantes;
+        let nome = match &valor {
+            Valor::Texto(texto) if texto.starts_with("$.") => {
+                nome_em(texto, "constants", constantes)
+            }
+            _ => return Ok(valor),
+        };
+        let constante = nome.and_then(|nome| constantes.get(&nome));
+        let constante = constante.ok_or("constante inexistente")?;
+        if let Valor::Texto(texto) = constante {
+            self.copiado += texto.len();
+            if texto.starts_with("$.") {
+                return Err("constante aponta para outro lugar");
+            }
+        }
+        if self.copiado > LIMITE_DESCRITOR {
+            return Err("constantes demais");
+        }
+        Ok(constante.clone())
     }
 
     /// Traz da definição o que o campo não diz. Nos parâmetros, os do campo vencem.
@@ -287,14 +353,6 @@ impl Definicoes {
         campo.encryption = campo.encryption.take().or_else(cifra);
         Ok(())
     }
-}
-
-fn conferir_params(campo: &CampoExterno, onde: &str) -> Result<(), Erro> {
-    if campo.format.is_none() && !campo.params.is_empty() {
-        let onde = format!("{onde}.format");
-        return Err(recusa(&onde, "falta para usar `params`"));
-    }
-    Ok(())
 }
 
 /// Nome colado nos parênteses e sem espaço antes: mais estrito que o schema.

@@ -4,6 +4,8 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"
 
 permissions:
   contents: read
@@ -11,7 +13,7 @@ permissions:
 jobs:
   verificar:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: ${{ github.event_name == 'schedule' && 120 || 15 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,3 +38,25 @@ jobs:
         run: cargo build --locked -p nucleo --target riscv32imac-unknown-none-elf
       - name: Executar testes
         run: cargo nextest run --locked --workspace
+        env:
+          # Este log é público: com semente sorteada, um defeito novo sairia nele com a entrada.
+          PROPTEST_RNG_SEED: 8
+      - name: Preparar o fuzzing
+        run: |
+          cargo install --locked cargo-fuzz@0.13.2
+          cargo fuzz build -s none
+      - name: Procurar entradas que derrubam o núcleo
+        env:
+          SEGUNDOS: ${{ github.event_name == 'schedule' && 1800 || 20 }}
+        run: |
+          for alvo in calldata transacao mensagem; do
+            mkdir -p "fuzz/corpus/$alvo"
+            # 133120 cobre os 128 KiB que o núcleo aceita mais a assinatura do alvo calldata.
+            # A saída mostra a entrada que falhou e este log é público: ela fica fora dele.
+            cargo fuzz run -s none "$alvo" "fuzz/corpus/$alvo" "fixtures/fuzz/$alvo" -- \
+              -max_total_time="$SEGUNDOS" -timeout=5 -max_len=133120 > "$RUNNER_TEMP/fuzz" 2>&1 || {
+              echo "::error::$alvo falhou. O README explica como reproduzir sem expor a entrada."
+              exit 1
+            }
+            echo "$alvo: $(tail -n 1 "$RUNNER_TEMP/fuzz")"
+          done

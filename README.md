@@ -29,6 +29,22 @@ flowchart LR
 
 Leia também: [arquitetura](docs/ARQUITETURA.md) · [modelo de ameaças](docs/MODELO-DE-AMEACAS.md) · [como contribuir](CONTRIBUTING.md) · [segurança](SECURITY.md)
 
+## Fuzzing
+
+O CI envia entradas aleatórias às três leituras: `calldata`, `transacao` e `mensagem`. São 20 segundos por alvo em cada PR e 30 minutos toda semana. O log é público, então o CI diz só qual alvo falhou, nunca a entrada. Para reproduzir, rode esse alvo no seu computador:
+
+```sh
+cargo install --locked cargo-fuzz@0.13.2
+mkdir -p fuzz/corpus/calldata
+cargo fuzz run -s none calldata fuzz/corpus/calldata fixtures/fuzz/calldata -- -timeout=5 -max_len=133120 -max_total_time=1800
+```
+
+A busca é aleatória: pode levar mais ou menos tempo que no CI para achar a mesma falha.
+
+1. A entrada que falhou fica em `fuzz/artifacts/calldata/`. Para repetir só ela: `cargo fuzz run -s none calldata fuzz/artifacts/calldata/<arquivo> -- -timeout=5`. Se a pasta estiver vazia, a pilha estourou antes de gravar: repita a busca com `RUSTC_BOOTSTRAP=1` na frente e sem `-s none`.
+2. **Não publique a entrada nem abra issue.** Relate pelo canal privado de [segurança](SECURITY.md).
+3. Com a correção, copie o arquivo para `fixtures/fuzz/calldata/`, com um nome que diga o que falhava. `cargo nextest run -p fuzz` passa a conferir esse caso para sempre.
+
 ## Limites
 
 Quem hospeda a página vê o IP de quem a abre. A ferramenta explica a transação; não garante que o contrato seja honesto.

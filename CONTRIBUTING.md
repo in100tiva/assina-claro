@@ -20,7 +20,7 @@
 ```sh
 cargo fmt --all -- --check
 cargo clippy --locked --workspace --all-targets -- -D warnings
-cargo build --locked -p nucleo --target x86_64-unknown-none
+cargo build --locked -p nucleo --target riscv32imac-unknown-none-elf
 cargo nextest run --locked --workspace
 ```
 

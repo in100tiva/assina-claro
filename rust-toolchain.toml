@@ -2,5 +2,6 @@
 channel = "1.100.1"
 profile = "minimal"
 components = ["rustfmt", "clippy"]
-# x86_64-unknown-none só tem core/alloc: compilar o núcleo para ele prova ausência de std.
-targets = ["x86_64-unknown-none"]
+# riscv32imac-unknown-none-elf só tem core/alloc: prova ausência de std no núcleo.
+# É o mesmo alvo que o CI do Alloy usa para conferir compatibilidade no_std.
+targets = ["riscv32imac-unknown-none-elf"]

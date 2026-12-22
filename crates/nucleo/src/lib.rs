@@ -11,8 +11,10 @@ mod abi;
 mod entrada;
 mod erro;
 mod leitura;
+mod transacao;
 
 pub use abi::{ChamadaLida, decodificar};
 pub use entrada::{Chamada, Dados, Entrada, LIMITE_BYTES};
 pub use erro::Erro;
 pub use leitura::{Ativo, Campo, Confianca, Intencao, Risco, Texto};
+pub use transacao::{Acesso, Delegacao, Envelope, Transacao, ler_transacao};

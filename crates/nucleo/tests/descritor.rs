@@ -149,10 +149,10 @@ fn referencia_completa_o_campo_e_copia_ate_o_limite() {
     let mut json = amostra()["maya-mayachainrouter.json"].clone();
     let referencia = "$.display.definitions.a";
     json["display"] = json!({
-        "definitions": {"a": {"label": "A", "format": "raw", "params": {"x": "1", "y": "2"},
+        "definitions": {"a": {"label": "A", "format": "raw", "params": {"x": "1", "y": "2", "z": "4", "wPath": "5"},
             "visible": {"mustMatch": [1]}, "separator": "S", "encryption": {"scheme": "z"}}},
         "formats": {"f(int8,int8)": {"intent": {"Ação": "Trocar"}, "fields": [
-            {"path": "p", "$ref": referencia, "params": {"y": "3"}},
+            {"path": "p", "$ref": referencia, "params": {"y": "3", "zPath": "6", "w": "7"}},
             {"value": 7, "$ref": referencia, "label": "BB", "visible": "never", "separator": "TT", "encryption": {"scheme": "w"}},
             {"iteration": "sequential", "fields": []}]}}
     });
@@ -160,8 +160,8 @@ fn referencia_completa_o_campo_e_copia_ate_o_limite() {
     let par = (Texto::novo("Ação").unwrap(), Texto::novo("Trocar").unwrap());
     assert_eq!(formato.proposito, Proposito::Lista(BTreeMap::from([par])));
     let esperado = [
-        r#"Campo(CampoDescrito { origem: Caminho("p"), rotulo: Some(Texto(1 bytes)), formato: Some("raw"), parametros: {"x": String("1"), "y": String("3")}, visibilidade: ExigirUmDe([Inteiro(1)]), separador: Some(Texto(1 bytes)), cifra: Some(Cifra { esquema: "z", tipo: None, rotulo: None }) })"#,
-        r#"Campo(CampoDescrito { origem: Fixo(Inteiro(7)), rotulo: Some(Texto(2 bytes)), formato: Some("raw"), parametros: {"x": String("1"), "y": String("2")}, visibilidade: Nunca, separador: Some(Texto(2 bytes)), cifra: Some(Cifra { esquema: "w", tipo: None, rotulo: None }) })"#,
+        r#"Campo(CampoDescrito { origem: Caminho("p"), rotulo: Some(Texto(1 bytes)), formato: Some("raw"), parametros: {"w": String("7"), "x": String("1"), "y": String("3"), "zPath": String("6")}, visibilidade: ExigirUmDe([Inteiro(1)]), separador: Some(Texto(1 bytes)), cifra: Some(Cifra { esquema: "z", tipo: None, rotulo: None }) })"#,
+        r#"Campo(CampoDescrito { origem: Fixo(Inteiro(7)), rotulo: Some(Texto(2 bytes)), formato: Some("raw"), parametros: {"wPath": String("5"), "x": String("1"), "y": String("2"), "z": String("4")}, visibilidade: Nunca, separador: Some(Texto(2 bytes)), cifra: Some(Cifra { esquema: "w", tipo: None, rotulo: None }) })"#,
         "Grupo { caminho: None, rotulo: None, iteracao: Some(UmaPorVez), itens: [] }",
     ];
     let itens = formato.itens.iter().map(|item| format!("{item:?}"));

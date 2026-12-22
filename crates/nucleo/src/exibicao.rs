@@ -214,10 +214,8 @@ pub(crate) fn ler_formatos(
 
 impl Definicoes {
     fn ler_itens(&mut self, itens: Vec<Value>, onde: &str) -> Result<Vec<Item>, Erro> {
-        let numerados = itens.into_iter().enumerate();
-        numerados
-            .map(|(i, item)| self.ler_item(item, &format!("{onde}.fields[{i}]")))
-            .collect()
+        let ler = |(i, item)| self.ler_item(item, &format!("{onde}.fields[{i}]"));
+        itens.into_iter().enumerate().map(ler).collect()
     }
 
     fn ler_item(&mut self, mut item: Value, onde: &str) -> Result<Item, Erro> {
@@ -274,6 +272,11 @@ impl Definicoes {
             return Err(recusa(&format!("{onde}.$ref"), "referências demais"));
         }
         let mut params = modelo.params.clone();
+        // `token` no campo também substitui `tokenPath` da definição, e o contrário.
+        for nome in campo.params.keys() {
+            let par = nome.strip_suffix("Path");
+            params.remove(&par.map_or_else(|| format!("{nome}Path"), Into::into));
+        }
         params.append(&mut campo.params);
         campo.params = params;
         campo.format = modelo.format.clone();

@@ -81,9 +81,8 @@ pub(crate) fn ler_funcao(assinatura: &str) -> Option<Function> {
 
 fn canonico(tipo: &Param) -> bool {
     let tupla = !tipo.components.is_empty();
-    tipo_canonico(&tipo.ty, |base| {
-        base == "function" || (tupla && base == "tuple")
-    }) && tipo.components.iter().all(canonico)
+    let aceito = |base: &str| base == "function" || (tupla && base == "tuple");
+    tipo_canonico(&tipo.ty, aceito) && tipo.components.iter().all(canonico)
 }
 
 /// O erro do Alloy repete os dados recebidos; o nosso guarda só o motivo.

@@ -11,7 +11,7 @@ Versão inicial. Todo PR que cria entrada de dados, conexão ou permissão atual
 | Binário trocado | Atestação de procedência | [#2](https://github.com/in100tiva/assina-claro/issues/2), [#24](https://github.com/in100tiva/assina-claro/issues/24) |
 | Dependência vulnerável ou maliciosa | Reprovar no CI alerta conhecido, licença e fonte não aprovadas; Actions fixadas por SHA | [#2](https://github.com/in100tiva/assina-claro/issues/2) |
 | Entrada enorme trava o programa | Recusar acima de 128 KiB antes de processar | [#4](https://github.com/in100tiva/assina-claro/issues/4) |
-| Conteúdo da entrada vai parar em log ou erro | O erro guarda tamanho, posição e no máximo um caractere; o `Debug` dos dados e do texto mostra só o tamanho | [#4](https://github.com/in100tiva/assina-claro/issues/4) |
+| Conteúdo da entrada vai parar em log ou erro | O erro guarda tamanho, posição e no máximo um caractere, mais o caminho do campo em mensagens EIP-712; o `Debug` dos dados e do texto mostra só o tamanho | [#4](https://github.com/in100tiva/assina-claro/issues/4) |
 | Dados escondidos depois ou no meio dos argumentos | Recodificar e recusar o que não bater byte a byte | [#5](https://github.com/in100tiva/assina-claro/issues/5) |
 | Função errada por seletor repetido | A confiança da assinatura acompanha a leitura; achada só pelo seletor nunca é certeza | [#5](https://github.com/in100tiva/assina-claro/issues/5) |
 | Transação assinada colada por engano | Ler a assinatura só para conferir o formato e descartar; nunca exibir nem guardar | [#6](https://github.com/in100tiva/assina-claro/issues/6) |
